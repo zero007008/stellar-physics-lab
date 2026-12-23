@@ -194,6 +194,64 @@ $('quizNext').addEventListener('click', () => {
 });
 renderQuiz();
 
+
+ 
+// Course-based visualizations from Notion / Phy PDFs (Topics 17, 18, 21, 27).
+(() => {
+ const visual=$('courseVisual'), controls=$('courseControls'), readout=$('courseReadout');
+ if(!visual||!controls||!readout)return;
+ const $c=id=>document.getElementById(id);
+ const setText=(id,value)=>{const el=$c(id);if(el)el.textContent=value;};
+ const fmt=(n,d=2)=>Number(n).toFixed(d);
+ const range=(id,label,min,max,value,step)=>'<label class="course-range"><span>'+label+' <output id="'+id+'Out">'+value+'</output></span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>';
+ const tabs=[...document.querySelectorAll('.course-tab')];
+ let current='ohm';
+ function svgGraph(path,extra='',labels=''){
+  return '<svg class="course-graph" viewBox="0 0 640 280" role="img" aria-label="Interactive physics graph"><defs><pattern id="cgrid" width="32" height="28" patternUnits="userSpaceOnUse"><path d="M32 0H0V28" fill="none" stroke="#344351" stroke-width="1"/></pattern></defs><rect x="42" y="15" width="570" height="220" fill="url(#cgrid)"/><path d="M42 15V235H612" fill="none" stroke="#8294a5" stroke-width="1.5"/>'+path+extra+'<g fill="#8fa0b1" font-size="11" font-family="monospace"><text x="46" y="258">0</text><text x="580" y="258">'+labels+'</text></g></svg>';
+ }
+ function setReadout(items){readout.innerHTML=items.map(x=>'<div><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');}
+ function renderOhm(){
+  setText('courseChapter','TOPIC 17 · CURRENT AND RESISTANCE');setText('courseTitle','Ohm’s law & electrical power');setText('courseDescription','Change voltage and resistance to see how current and power respond. The current is calculated from V = IR.');
+  controls.innerHTML=range('cVoltage','Voltage (V)',1,24,12,1)+range('cResistance','Resistance (Ω)',5,120,60,1);
+  const update=()=>{const v=+$c('cVoltage').value,r=+$c('cResistance').value,i=v/r,p=v*i;setText('cVoltageOut',v+' V');setText('cResistanceOut',r+' Ω');visual.innerHTML='<div class="course-circuit"><svg viewBox="0 0 640 240" role="img" aria-label="Battery, resistor and current circuit"><path d="M90 115H220 M420 115H550V190H90V115 M90 115V190" fill="none" stroke="#8fb7d4" stroke-width="5" stroke-linecap="round"/><path d="M220 115l18 -17 18 34 18 -34 18 34 18 -34 18 34 18 -17h82" fill="none" stroke="#d7c28c" stroke-width="8" stroke-linejoin="round"/><path d="M75 95V135 M95 85V145" stroke="#c9ef86" stroke-width="5"/><g fill="#dce8f2" font-size="18" font-family="monospace"><text x="48" y="75">+'+v+' V</text><text x="270" y="75">R = '+r+' Ω</text><text x="260" y="218">I = '+fmt(i,3)+' A</text></g><path d="M130 190H500" stroke="#c9ef86" stroke-width="3" stroke-dasharray="7 9"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path></svg></div>';
+  setReadout([['Current (I)',fmt(i,3)+' A'],['Power (P)',fmt(p,2)+' W'],['Equation','I = V / R']]);};
+  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
+  setText('courseNote','Source: Notion · Phy · Chapter 17 (Part 2) · V = IR; P = IΔV; P = I²R = ΔV²/R.');
+ }
+ function renderKirchhoff(){
+  setText('courseChapter','TOPIC 18 · KIRCHHOFF’S RULES');setText('courseTitle','Junction rule & loop rule');setText('courseDescription','Explore a two-branch circuit. The current entering a junction equals the total current leaving it.');
+  controls.innerHTML=range('cMain','Incoming current (A)',1,10,6,0.5)+range('cBranch','Branch 1 current (A)',0.5,9.5,2,0.5);
+  const update=()=>{const incoming=+$c('cMain').value,b1=+$c('cBranch').value,b2=incoming-b1;setText('cMainOut',fmt(incoming,1)+' A');setText('cBranchOut',fmt(b1,1)+' A');
+   visual.innerHTML='<div class="course-circuit"><svg viewBox="0 0 640 270" role="img" aria-label="Kirchhoff junction with two outgoing current branches"><path d="M65 135H280 M280 135H560 M280 135V55H560 M280 135V215H560" fill="none" stroke="#88a8c2" stroke-width="5" stroke-linecap="round"/><circle cx="280" cy="135" r="12" fill="#c9ef86"/><path d="M150 135h72l-14 -10m14 10l-14 10 M390 55h72l-14 -10m14 10l-14 10 M390 215h72l-14 -10m14 10l-14 10" fill="none" stroke="#c9ef86" stroke-width="4" stroke-linecap="round"/><g fill="#e4edf5" font-family="monospace" font-size="18"><text x="75" y="105">I = '+fmt(incoming,1)+' A</text><text x="405" y="34">I₁ = '+fmt(b1,1)+' A</text><text x="405" y="250">I₂ = '+fmt(b2,1)+' A</text><text x="298" y="124">a</text></g></svg></div>';
+   setReadout([['Junction equation','I = I₁ + I₂'],['Branch 1',fmt(b1,1)+' A'],['Branch 2',fmt(b2,1)+' A'],['Check',fmt(b1+b2,1)+' A = '+fmt(incoming,1)+' A']]);};
+  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
+  setText('courseNote','Source: Notion · Phy · Chapter 18 (Part 2) · Junction rule and loop rule. This simplified branch model demonstrates current conservation at a junction.');
+ }
+ function renderAC(){
+  setText('courseChapter','TOPIC 21 · ALTERNATING-CURRENT CIRCUITS');setText('courseTitle','AC waveform, frequency & phase');setText('courseDescription','Adjust the frequency and compare the current and voltage in a pure capacitor. In the course notes, capacitor voltage lags current by 90°.');
+  controls.innerHTML=range('cFrequency','Frequency (Hz)',1,100,50,1)+range('cCapacitance','Capacitance (µF)',1,50,8,1)+range('cVoltageAC','RMS voltage (V)',10,240,150,5);
+  const update=()=>{const f=+$c('cFrequency').value,c=+$c('cCapacitance').value*1e-6,v=+$c('cVoltageAC').value,xc=1/(2*Math.PI*f*c),i=v/xc;setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',c*1e6+' µF');setText('cVoltageACOut',v+' V');
+   let p1='',p2='';for(let x=0;x<=570;x+=3){const t=x/570*2*Math.PI*2,y1=125-75*Math.sin(t),y2=125-75*Math.sin(t+Math.PI/2);p1+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+y1.toFixed(1)+' ';p2+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+y2.toFixed(1)+' ';}
+   visual.innerHTML=svgGraph('<path d="'+p1+'" fill="none" stroke="#8fc1ff" stroke-width="3"/><path d="'+p2+'" fill="none" stroke="#c9ef86" stroke-width="3"/>','<g fill="#dce8f2" font-size="12"><text x="470" y="34">Voltage</text><text x="470" y="51">Current</text></g><circle cx="458" cy="30" r="4" fill="#8fc1ff"/><circle cx="458" cy="47" r="4" fill="#c9ef86"/>','time →');
+   setReadout([['Period (T)','1/f = '+fmt(1/f,4)+' s'],['Capacitive reactance (Xc)',fmt(xc,2)+' Ω'],['RMS current',fmt(i,3)+' A'],['Phase difference','90° · I leads V']]);};
+  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
+  setText('courseNote','Source: Notion · Phy · Chapter 21 (Part 1) · f = 1/T; Xc = 1/(2πfC); Vrms = IrmsXc. AC phase display is a schematic waveform.');
+ }
+ function renderQuantum(){
+  setText('courseChapter','TOPIC 27 · QUANTUM PHYSICS');setText('courseTitle','Blackbody radiation & photoelectric effect');setText('courseDescription','Change blackbody temperature to see the peak shift, or switch to the photon model to explore the photoelectric threshold.');
+  controls.innerHTML='<div class="course-mode"><button class="course-mode-btn active" data-qmode="blackbody">Blackbody spectrum</button><button class="course-mode-btn" data-qmode="photo">Photoelectric effect</button></div>'+range('cTemperature','Temperature (K)',1000,7000,3000,100);
+  const draw=(mode)=>{const t=+$c('cTemperature').value;setText('cTemperatureOut',t+' K');
+   if(mode==='blackbody'){const peak=2.898e-3/t;let path='';for(let x=0;x<=570;x+=4){const lam=.1+x/570*3.2,ratio=peak*1e6/lam,y=Math.exp(-Math.pow((Math.log(lam/Math.max(.1,peak*1e6)))/.65,2));const yy=228-y*190;path+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+yy.toFixed(1)+' ';}visual.innerHTML=svgGraph('<path d="'+path+'" fill="none" stroke="#c9ef86" stroke-width="3"/>','<path d="M42 235H612" stroke="#8294a5"/><text x="400" y="35" fill="#dce8f2" font-size="13">Peak wavelength shifts left as T rises</text>','wavelength →');setReadout([['Temperature',t+' K'],['Wien peak wavelength',fmt(2.898e-3/t*1e9,1)+' nm'],['Stefan–Boltzmann trend','P ∝ T⁴']]);setText('courseNote','Source: Notion · Phy · Chapter 27 (Part 1) · λmaxT = 0.2898 × 10⁻² m·K; P = σAeT⁴. Curve is a qualitative schematic, not calibrated Planck-law data.');}
+   else {const f=+$c('cTemperature').value*1e12,work=4.08,energy=4.135667696e-15*f,ke=Math.max(0,energy-work);visual.innerHTML='<div class="photoelectric-model"><div class="photo-metal"><span>METAL SURFACE</span><i class="photo-electron"></i></div><div class="photon-beam">h f → → →</div><div class="photo-electron-path">e⁻ <span>→</span></div><div class="photo-meter">Kinetic energy: '+fmt(ke,2)+' eV</div></div>';setReadout([['Photon energy (model)',fmt(energy,2)+' eV'],['Work function (Al)',work+' eV'],['Maximum kinetic energy',fmt(ke,2)+' eV'],['Emission',energy>=work?'Above threshold':'Below threshold']);setText('courseNote','Source: Notion · Phy · Chapter 27 (Part 1) · KEmax = hf − φ. Aluminium work function φ = 4.08 eV (Table 27.1). Frequency control is interpreted as THz in this mode.');}
+  };
+  document.querySelectorAll('[data-qmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-qmode]').forEach(x=>x.classList.toggle('active',x===b));draw(b.dataset.qmode);}));
+  $c('cTemperature').addEventListener('input',()=>draw(document.querySelector('[data-qmode].active')?.dataset.qmode||'blackbody'));draw('blackbody');
+ }
+ const renderers={ohm:renderOhm,kirchhoff:renderKirchhoff,ac:renderAC,quantum:renderQuantum};
+ tabs.forEach(tab=>tab.addEventListener('click',()=>{current=tab.dataset.course;tabs.forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});renderers[current]();}));
+ renderers[current]();
+})();
+
 // A subtle reveal as sections enter the viewport.
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
