@@ -60,3 +60,5 @@ The UI displays the three branch meter readings and checks the junction and loop
 All instrument readings are computed by an ideal mathematical model. They are not measurements from physical hardware. Material resistivity/temperature coefficients are reference approximations. The Topic 27 spectrum curve remains a qualitative schematic, not a numerically sampled Planck spectrum.
 
 The course section uses constrained responsive SVGs and clipped overflow to avoid horizontal page spill on narrow screens.
+
+- Topic 17 Part 2 expanded lab: ideal DC ammeter/voltmeter, fixed resistor and resistivity wire model, temperature coefficient, electrical energy (J/Wh/kWh), configurable electricity tariff/cost, and calorimetry heater with mass, specific heat, temperature rise and efficiency.
