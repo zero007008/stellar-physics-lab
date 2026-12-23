@@ -227,12 +227,13 @@ renderQuiz();
    setText('cVoltageOut',fmt(v,1)+' V');setText('cResistanceOut',fmt(r,0)+' Ω');
    const reading=mode==='voltage'?v:mode==='current'?i:mode==='resistance'?r:p;
    const unit={voltage:'V',current:'A',resistance:'Ω',power:'W'}[mode];
-   const measured=powered?(mode==='resistance'?r:mode==='current'?i:mode==='power'?p:v):0;
-   const overloaded=powered&&rangeValue!=='auto'&&Math.abs(measured)>Number(rangeValue);
-   const display=powered?(overloaded?'OL':fmt(measured,mode==='resistance'?1:3)):'----';
+   const resistanceBlocked=mode==='resistance'&&powered;
+   const measured=mode==='resistance'?r:(powered?(mode==='current'?i:mode==='power'?p:v):0);
+   const overloaded=powered&&mode!=='resistance'&&rangeValue!=='auto'&&Math.abs(measured)>Number(rangeValue);
+   const display=resistanceBlocked?'LIVE':(powered||mode==='resistance'?(overloaded?'OL':fmt(measured,mode==='resistance'?1:3)):'----');
    const meterTitle={voltage:'DC VOLTMETER',current:'DC AMMETER',resistance:'OHMMETER',power:'POWER METER'}[mode];
    const formula={voltage:'V = I × R',current:'I = V / R',resistance:'R = V / I',power:'P = V × I'}[mode];
-   const readout=powered?(overloaded?'Over range · increase meter range':fmt(measured,mode==='resistance'?1:3)+' '+unit):'Circuit switched off';
+   const readout=resistanceBlocked?'Disconnect the power before measuring resistance':(overloaded?'Over range · increase meter range':(powered||mode==='resistance'?fmt(measured,mode==='resistance'?1:3)+' '+unit:'Circuit switched off'));
    visual.innerHTML=
     '<div class="bench-topline"><span>EXPERIMENT 01 / DC SERIES CIRCUIT</span><span class="bench-status '+(powered?'is-on':'is-off')+'">'+(powered?'● CIRCUIT ENERGISED':'○ CIRCUIT ISOLATED')+'</span></div>'+
     '<div class="bench-instruments">'+
@@ -255,7 +256,7 @@ renderQuiz();
       '</svg><div class="bench-legend"><span><i class="legend-series"></i> Main current path</span><span><i class="legend-parallel"></i> Voltage measurement branch</span></div></div></div>'+
     '<div class="bench-instruction"><b>HOW TO MEASURE</b><span>Current: break the main path and insert the ammeter in series. Voltage: connect the voltmeter probes across the load in parallel. Never connect an ammeter directly across a voltage source.</span></div>';
    setReadout([['Meter reading',readout],['Circuit current',powered?fmt(i,4)+' A':'0 A'],['Load voltage',powered?fmt(v,3)+' V':'0 V'],['Load power',powered?fmt(p,3)+' W':'0 W']]);
-   setText('courseNote','Ideal DC model. Source: Notion · Phy · Chapter 17 (Part 2). Ohm’s law: ΔV = IR. Electrical power: P = IΔV = I²R = ΔV²/R. Meter loading and internal resistance are neglected.');
+   setText('courseNote','Ideal DC model. Source: Notion · Phy · Chapter 17 (Part 2). Ohm’s law: ΔV = IR. Electrical power: P = IΔV = I²R = ΔV²/R. Meter loading and internal resistance are neglected. Safety rule: isolate the source before using resistance/continuity mode.');
    const sw=$c('benchPower');sw.textContent=powered?'POWER ON':'POWER OFF';sw.classList.toggle('on',powered);sw.classList.toggle('off',!powered);
   };
   controls.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
