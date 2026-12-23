@@ -319,3 +319,16 @@ html,body{max-width:100%;overflow-x:clip}
  .ac-digital-meter{grid-template-columns:minmax(0,1fr)}
  .ac-digital-meter .meter-screen{min-width:0}
 }
+
+
+/* Topic 27: quantitative quantum physics models */
+.quantum-photo-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.photo-electron:not(.emitting){display:none}
+.photo-electron.emitting{display:block}
+.photoelectric-graph{margin-top:12px;min-width:0}
+.photoelectric-graph svg{display:block;width:100%;height:auto}
+.photoelectric-header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.photoelectric-header>span:first-child{color:#9aabba;font:9px var(--mono);letter-spacing:.1em}
+.photoelectric-header>strong{color:#c9f58b;font:20px var(--mono)}
+.photoelectric-model{border:1px solid #30414f;border-radius:9px;background:radial-gradient(ellipse at 50% 40%,#192a36,#0a1118 72%);padding:18px;overflow:hidden}
+@media(max-width:560px){.photoelectric-header>strong{font-size:17px}.photoelectric-model{padding:12px;gap:16px}}
