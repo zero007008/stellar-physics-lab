@@ -254,3 +254,10 @@ body:before{
 .bench-legend{display:flex;flex-wrap:wrap;gap:12px;color:#8395a6;font:8px var(--mono)}.bench-legend span{display:flex;align-items:center;gap:6px}.bench-legend i{display:inline-block;width:15px;height:3px}.legend-series{background:#c9f58b}.legend-parallel{background:#8fc1ff}
 .bench-instruction{display:grid;gap:6px;padding:13px 15px;border-left:2px solid #c9f58b;background:#111a21;color:#9baebe;font-size:10px;line-height:1.7}.bench-instruction b{color:#dce8f2;font:9px var(--mono);letter-spacing:.1em}
 @media(max-width:720px){.bench-instruments{grid-template-columns:minmax(0,1fr)}.bench-meter{max-width:none;display:grid;grid-template-columns:1fr 1fr;align-items:center}.meter-brand,.meter-jacks,.meter-leads{grid-column:1/-1}.meter-screen{min-height:86px}.meter-dial{min-height:70px}.bench-topline{font-size:8px}.diagram-caption{font-size:7px}.bench-diagram{padding:8px}.bench-diagram svg{max-height:none}}
+
+
+.ac-meter-layout{width:100%;display:grid;grid-template-columns:minmax(150px,.72fr) minmax(0,2fr);gap:13px;align-items:stretch}
+.ac-meter-layout .bench-meter{min-height:235px}
+.ac-wave-panel{width:100%;padding:12px;border:1px solid #344452;border-radius:9px;background:#0a1118;overflow:hidden}
+.ac-wave-panel .course-graph{margin-top:8px}
+@media(max-width:720px){.ac-meter-layout{grid-template-columns:minmax(0,1fr)}.ac-meter-layout .bench-meter{min-height:0}}
