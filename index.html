@@ -63,20 +63,17 @@
           <div class="workspace-head"><div><span class="workspace-kicker">EXPERIMENT 01</span><h3 id="experimentTitle">Uniform acceleration</h3></div><span class="live-pill"><i></i> LIVE MODEL</span></div>
           <div class="simulation-stage" id="motionStage"><div class="stage-grid"></div><div class="track"><div class="track-markers"><span>0 m</span><span>10 m</span><span>20 m</span><span>30 m</span><span>40 m</span></div><div class="moving-ball" id="movingBall">●</div></div><div class="stage-equation">s = ut + ½at²</div><div class="stage-caption">OBJECT POSITION <b id="positionLabel">0.0 m</b></div></div>
           <div class="simulation-stage hidden" id="ohmStage"><div class="circuit-visual"><div class="circuit-wire"></div><div class="circuit-cell"><span>+</span><span>−</span></div><div class="circuit-resistor">R</div><div class="circuit-lamp" id="lamp">✦</div></div><div class="stage-equation">V = I × R</div><div class="stage-caption">CURRENT <b id="currentLabel">0.20 A</b></div></div>
-          <div class="simulation-stage hidden resistor-stage" id="resistorStage">
-            <div class="resistor-canvas">
-              <div class="resistor-canvas-top"><span><i class="canvas-dot"></i> LIVE COMPONENT</span><span id="bandCountLabel">4-BAND</span></div>
-              <div class="resistor-object-wrap">
-                <div class="resistor-lead left-lead"></div>
-                <div class="real-resistor"><span class="resistor-cap"></span><div class="resistor-ceramic" id="resistorBody"><i class="res-band" data-slot="0"></i><i class="res-band" data-slot="1"></i><i class="res-band" data-slot="2"></i><i class="res-band tolerance-band" data-slot="3"></i></div><span class="resistor-cap"></span></div>
-                <div class="resistor-lead right-lead"></div>
-              </div>
-              <div class="resistor-canvas-foot"><span>DRAG-FREE · TAP A BAND TO EDIT</span><span>Ω / RESISTANCE</span></div>
-            </div>
-            <div class="resistor-readout"><span>CALCULATED RESISTANCE</span><strong id="resistorPreviewValue">1 kΩ ±5%</strong><small id="resistorRange">950 Ω – 1.05 kΩ</small></div>
-            <div class="stage-caption">RESISTOR COLOR CODE <b id="resistorTypeCaption">4-BAND · IEC 60062</b></div>
-          </div>
-          <div class="lab-controls" id="motionControls"><label class="control-label">INITIAL VELOCITY <output id="velocityOut">2 m/s</output></label><input type="range" id="velocity" min="0" max="20" value="2"><div class="range-scale"><span>0 m/s</span><span>20 m/s</span></div><label class="control-label">ACCELERATION <output id="accelOut">2 m/s²</output></label><input type="range" id="acceleration" min="-5" max="10" step=".5" value="2"><div class="range-scale"><span>-5 m/s²</span><span>10 m/s²</span></div><div class="control-actions"><button class="button button-primary" id="runMotion">Run experiment <span>▶</span></button><button class="button button-quiet" id="resetMotion">Reset ↺</button></div></div>
+          <div class="simulation-stage hidden resistor-stage" id="resistorStage" aria-label="Interactive resistor colour code workbench">
+  <div class="resistor-workbench">
+    <div class="workbench-topline"><span><i></i> COMPONENT WORKSPACE</span><span id="bandCountLabel">4 BAND</span></div>
+    <div class="resistor-visual-wrap"><div class="resistor-assembly">
+      <span class="resistor-wire"></span><div class="resistor-shell"><span class="shell-end"></span><div class="resistor-core" id="resistorBody" aria-label="Tap a colour band to edit"></div><span class="shell-end"></span></div><span class="resistor-wire"></span>
+    </div></div>
+    <div class="workbench-bottomline"><span>SELECT A BAND TO CHANGE ITS COLOUR</span><span>IEC 60062</span></div>
+    <div class="resistor-live-value"><span>RESISTANCE</span><strong id="resistorPreviewValue">1 kΩ</strong><small id="resistorRange">950 Ω – 1.05 kΩ · ±5%</small></div>
+  </div>
+</div>
+<div class="lab-controls" id="motionControls"><label class="control-label">INITIAL VELOCITY <output id="velocityOut">2 m/s</output></label><input type="range" id="velocity" min="0" max="20" value="2"><div class="range-scale"><span>0 m/s</span><span>20 m/s</span></div><label class="control-label">ACCELERATION <output id="accelOut">2 m/s²</output></label><input type="range" id="acceleration" min="-5" max="10" step=".5" value="2"><div class="range-scale"><span>-5 m/s²</span><span>10 m/s²</span></div><div class="control-actions"><button class="button button-primary" id="runMotion">Run experiment <span>▶</span></button><button class="button button-quiet" id="resetMotion">Reset ↺</button></div></div>
           <div class="lab-controls hidden" id="ohmControls"><label class="control-label">VOLTAGE <output id="voltageOut">12 V</output></label><input type="range" id="voltage" min="1" max="24" value="12"><div class="range-scale"><span>1 V</span><span>24 V</span></div><label class="control-label">RESISTANCE <output id="resistanceOut">60 Ω</output></label><input type="range" id="resistance" min="10" max="120" value="60"><div class="range-scale"><span>10 Ω</span><span>120 Ω</span></div><div class="result-line"><span>Calculated current</span><strong id="ohmResult">0.20 A</strong></div></div>
           <div class="lab-controls hidden resistor-builder" id="resistorControls">
             <div class="builder-heading"><div><span class="workspace-kicker">BUILD YOUR COMPONENT</span><h4>Choose a band, then choose its colour.</h4></div><div class="band-mode"><button type="button" class="mode-btn active" data-mode="4">4 bands</button><button type="button" class="mode-btn" data-mode="5">5 bands</button></div></div>
