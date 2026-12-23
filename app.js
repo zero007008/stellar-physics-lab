@@ -383,15 +383,60 @@ renderQuiz();
   update();
  }
  function renderQuantum(){
-  setText('courseChapter','TOPIC 27 · QUANTUM PHYSICS');setText('courseTitle','Blackbody radiation & photoelectric effect');setText('courseDescription','Change blackbody temperature to see the peak shift, or switch to the photon model to explore the photoelectric threshold.');
-  controls.innerHTML='<div class="course-mode"><button class="course-mode-btn active" data-qmode="blackbody">Blackbody spectrum</button><button class="course-mode-btn" data-qmode="photo">Photoelectric effect</button></div>'+range('cTemperature','Temperature (K)',1000,7000,3000,100);
-  const draw=(mode)=>{const t=+$c('cTemperature').value;setText('cTemperatureOut',mode==='photo'?t+' THz':t+' K');
-   if(mode==='blackbody'){const peak=2.898e-3/t;let path='';for(let x=0;x<=570;x+=4){const lam=.1+x/570*3.2,ratio=peak*1e6/lam,y=Math.exp(-Math.pow((Math.log(lam/Math.max(.1,peak*1e6)))/.65,2));const yy=228-y*190;path+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+yy.toFixed(1)+' ';}visual.innerHTML=svgGraph('<path d="'+path+'" fill="none" stroke="#c9ef86" stroke-width="3"/>','<path d="M42 235H612" stroke="#8294a5"/><text x="400" y="35" fill="#dce8f2" font-size="13">Peak wavelength shifts left as T rises</text>','wavelength →');setReadout([['Temperature',t+' K'],['Wien peak wavelength',fmt(2.898e-3/t*1e9,1)+' nm'],['Stefan–Boltzmann trend','P ∝ T⁴']]);setText('courseNote','Source: Notion · Phy · Chapter 27 (Part 1) · λmaxT = 0.2898 × 10⁻² m·K; P = σAeT⁴. Curve is a qualitative schematic, not calibrated Planck-law data.');
-   setTheory('<div class="theory-heading"><span>LESSON NOTES · TOPIC 27</span><h4>Thermal radiation and the photoelectric effect</h4><p>Quantum physics explains how radiation exchanges energy with matter. This topic links blackbody spectra with the particle nature of light.</p></div><div class="theory-grid"><article><h5>01 · Blackbody radiation</h5><p>An ideal blackbody absorbs all incident radiation and emits a spectrum determined by its absolute temperature.</p><div class="theory-equation">Bλ(T)= (2hc²/λ⁵) / [e^(hc/λkT)−1]</div></article><article><h5>02 · Wien’s displacement law</h5><p>As temperature rises, the peak wavelength moves to shorter wavelengths.</p><div class="theory-equation">λmax T = 2.898 × 10⁻³ m·K</div></article><article><h5>03 · Stefan–Boltzmann law</h5><p>Total power emitted by a surface depends on area, emissivity and the fourth power of absolute temperature.</p><div class="theory-equation">P = εσAT⁴</div></article><article><h5>04 · Photon energy</h5><p>Light energy is quantised into photons. Photon energy is proportional to frequency.</p><div class="theory-equation">E = hf = hc/λ</div></article><article><h5>05 · Photoelectric equation</h5><p>Emission occurs only when photon energy reaches the metal work function. Excess energy becomes the maximum kinetic energy of emitted electrons.</p><div class="theory-equation">Kmax = hf − φ</div></article><article><h5>06 · Threshold frequency</h5><p>Below threshold frequency, increasing light intensity alone cannot eject electrons in the one-photon model.</p><div class="theory-equation">f₀ = φ/h</div></article></div><p class="theory-footnote">Source: Notion → Phy → Chapter 27, Part 1. The spectrum plot is qualitative; the photoelectric calculation uses φ = 4.08 eV for aluminium.</p>');}
-   else {const f=+$c('cTemperature').value*1e12,work=4.08,energy=4.135667696e-15*f,ke=Math.max(0,energy-work);visual.innerHTML='<div class="photoelectric-model"><div class="photo-metal"><span>METAL SURFACE</span><i class="photo-electron"></i></div><div class="photon-beam">h f → → →</div><div class="photo-electron-path">e⁻ <span>→</span></div><div class="photo-meter">Kinetic energy: '+fmt(ke,2)+' eV</div></div>';setReadout([['Photon energy (model)',fmt(energy,2)+' eV'],['Work function (Al)',work+' eV'],['Maximum kinetic energy',fmt(ke,2)+' eV'],['Emission',energy>=work?'Above threshold':'Below threshold']]);setText('courseNote','Source: Notion · Phy · Chapter 27 (Part 1) · KEmax = hf − φ. Aluminium work function φ = 4.08 eV (Table 27.1). Frequency control is interpreted as THz in this mode.');}
+  setText('courseChapter','TOPIC 27 · QUANTUM PHYSICS');
+  setText('courseTitle','Blackbody radiation & photoelectric effect');
+  setText('courseDescription','Explore a Planck blackbody spectrum or test Einstein’s photoelectric equation with real material work functions.');
+  controls.innerHTML='<div class="course-mode"><button class="course-mode-btn active" data-qmode="blackbody">Blackbody spectrum</button><button class="course-mode-btn" data-qmode="photo">Photoelectric effect</button></div>'+
+   range('cTemperature','Temperature (K)',1000,7000,3000,100)+
+   '<div id="photoControls" class="quantum-photo-controls"><label class="course-range"><span>Target metal · work function φ</span><select id="photoMetal" class="bench-select"><option value="2.46">Sodium · Na · 2.46 eV</option><option value="2.30">Lithium · Li · 2.30 eV</option><option value="3.90">Beryllium · Be · 3.90 eV</option><option value="4.08">Aluminium · Al · 4.08 eV</option><option value="4.50">Iron · Fe · 4.50 eV</option><option value="4.70">Copper · Cu · 4.70 eV</option><option value="4.73">Silver · Ag · 4.73 eV</option><option value="4.14">Lead · Pb · 4.14 eV</option><option value="6.35">Platinum · Pt · 6.35 eV</option><option value="4.31">Zinc · Zn · 4.31 eV</option></select></label>'+
+   range('photoIntensity','Light intensity · relative',10,100,50,10)+'</div>';
+  const constants={h:6.62607015e-34,c:299792458,k:1.380649e-23,e:1.602176634e-19};
+  const draw=(mode)=>{
+   const slider=$c('cTemperature'),photoControls=$('photoControls');
+   const photo=mode==='photo';
+   photoControls.style.display=photo?'grid':'none';
+   slider.min=photo?'100':'1000';slider.max=photo?'1500':'7000';slider.step=photo?'10':'100';
+   const t=+slider.value;
+   setText('cTemperatureOut',photo?t+' THz':t+' K');
+   if(!photo){
+    const h=constants.h,c=constants.c,k=constants.k;
+    const planck=(lambda)=>{const exponent=h*c/(lambda*k*t);if(exponent>700)return 0;return (2*h*c*c)/(Math.pow(lambda,5)*Math.expm1(exponent));};
+    const points=[];let max=0,maxLam=.1;
+    for(let x=0;x<=570;x+=2){const lam=(.1+x/570*3.9)*1e-6,val=planck(lam);points.push({x,lam,val});if(val>max){max=val;maxLam=lam;}}
+    let path='';
+    for(let i=0;i<points.length;i++){const p=points[i],y=228-(p.val/max)*190;path+=(i===0?'M':'L')+(42+p.x).toFixed(1)+' '+y.toFixed(1)+' ';}
+    const peakX=42+(maxLam*1e6-.1)/3.9*570;
+    visual.innerHTML=svgGraph('<path d="'+path+'" fill="none" stroke="#c9ef86" stroke-width="3"/><path d="M'+peakX.toFixed(1)+' 38V235" stroke="#8fc1ff" stroke-dasharray="5 5" stroke-width="1.5"/>','<g fill="#dce8f2" font-size="12"><text x="400" y="30">Planck spectrum · T = '+t+' K</text><text x="400" y="48">Peak = '+fmt(maxLam*1e9,0)+' nm</text></g>','Wavelength λ (µm) · 0.1–4.0')+
+     '<p class="theory-footnote">Planck spectral radiance shape calculated from physical constants; curve is normalized for display. Vertical marker shows Wien peak.</p>';
+    const sigma=5.670374419e-8,A=.01,emissivity=.8,power=emissivity*sigma*A*Math.pow(t,4);
+    setReadout([['Blackbody temperature',t+' K'],['Wien peak wavelength',fmt(2.897771955e-3/t*1e9,1)+' nm'],['Surface area / emissivity','0.010 m² / 0.80'],['Total radiated power',fmt(power,3)+' W'],['Spectrum model','Planck law · normalized display']]);
+    setText('courseNote','Source: Notion → Phy → Chapter 27 (Part 1), slides 3–9. Planck law: Bλ(T)=2hc²/λ⁵ ÷ [exp(hc/λkBT)−1]. Wien: λmaxT=2.898×10⁻³ m·K. Stefan: P=σAeT⁴. Area and emissivity are illustrative model inputs.');
+    setTheory('<div class="theory-heading"><span>LESSON NOTES · TOPIC 27.1</span><h4>Blackbody radiation & Planck’s hypothesis</h4><p>Every object above absolute zero emits thermal radiation. An ideal blackbody absorbs all incident radiation; its emitted spectrum depends on temperature.</p></div><div class="theory-grid"><article><h5>01 · Stefan’s law</h5><p>Total radiated power increases with the fourth power of absolute temperature. Emissivity e ranges from 0 to 1.</p><div class="theory-equation">P = σAeT⁴</div></article><article><h5>02 · Wien’s displacement law</h5><p>As temperature rises, the peak wavelength shifts toward shorter wavelengths.</p><div class="theory-equation">λmax T = 2.898 × 10⁻³ m·K</div></article><article><h5>03 · Planck’s radiation law</h5><p>The spectral distribution agrees with the observed blackbody spectrum across wavelengths.</p><div class="theory-equation">Bλ(T)=2hc²/λ⁵ · 1/[e^(hc/λkBT)−1]</div></article><article><h5>04 · Planck quantum hypothesis</h5><p>Oscillators exchange energy in discrete packets. n is a positive integer and f is oscillator frequency.</p><div class="theory-equation">En = n h f<br>Ephoton = hf</div></article></div><p class="theory-footnote">Source: Notion → Phy → Chapter 27 (Part 1), slides 3–10. The curve uses Planck’s law; displayed radiance is normalized, while Stefan power uses A=0.01 m² and e=0.80 as illustrative settings.</p>');
+   }else{
+    const frequencyTHz=t,frequency=frequencyTHz*1e12,phi=+$c('photoMetal').value,intensity=+$c('photoIntensity').value;
+    const photon=4.135667696e-15*frequency,ke=Math.max(0,photon-phi),emits=photon>=phi;
+    const cutoffTHz=phi/4.135667696e-3,cutoffNm=1239.841984/phi,photonNm=299792458/frequency*1e9;
+    const metal=$c('photoMetal').selectedOptions[0].textContent.split(' · ')[0];
+    const stopping=ke;
+    const graphX=42+(frequencyTHz-100)/1400*570,thresholdX=42+(cutoffTHz-100)/1400*570;
+    const graphY=235-Math.min(180,ke/5*180);
+    visual.innerHTML='<div class="photoelectric-model"><div class="photoelectric-header"><span>PHOTON ENERGY</span><strong>'+fmt(photon,3)+' eV</strong><span class="bench-status '+(emits?'is-on':'is-off')+'">'+(emits?'● ELECTRON EMISSION':'○ BELOW THRESHOLD')+'</span></div><div class="photo-metal"><span>'+metal.toUpperCase()+' · φ = '+fmt(phi,2)+' eV</span><i class="photo-electron '+(emits?'emitting':'')+'"></i></div><div class="photon-beam">h f = '+fmt(photon,3)+' eV → → →</div><div class="photo-electron-path">'+(emits?'e⁻  →  emitted electron':'No photoelectron emitted')+'</div><div class="photo-meter">Relative photocurrent: '+(emits?intensity:0)+'% · stopping potential: '+fmt(stopping,3)+' V</div></div>'+
+     '<div class="photoelectric-graph"><div class="diagram-caption">MAXIMUM KINETIC ENERGY VS FREQUENCY</div>'+svgGraph('<path d="M42 235L'+thresholdX.toFixed(1)+' 235L'+(42+570).toFixed(1)+' '+(235-Math.min(180,(1500-cutoffTHz)*4.135667696e-3/5*180)).toFixed(1)+'" fill="none" stroke="#c9ef86" stroke-width="3"/><path d="M'+thresholdX.toFixed(1)+' 35V235" stroke="#8fc1ff" stroke-dasharray="5 5"/><circle cx="'+graphX.toFixed(1)+'" cy="'+graphY.toFixed(1)+'" r="5" fill="#e6f4c8"/>','<g fill="#dce8f2" font-size="11"><text x="400" y="28">Threshold = '+fmt(cutoffTHz,1)+' THz</text><text x="400" y="45">Current setting = '+frequencyTHz+' THz</text></g>','Frequency f (THz)')+'</div>';
+    setReadout([['Target metal / work function',metal+' / '+fmt(phi,2)+' eV'],['Photon frequency / wavelength',fmt(frequencyTHz,1)+' THz / '+fmt(photonNm,1)+' nm'],['Photon energy',fmt(photon,3)+' eV'],['Threshold frequency',fmt(cutoffTHz,1)+' THz'],['Cutoff wavelength',fmt(cutoffNm,1)+' nm'],['Maximum kinetic energy',fmt(ke,3)+' eV'],['Stopping potential',fmt(stopping,3)+' V'],['Relative photocurrent',emits?intensity+'%':'0% · no emission']]);
+    setText('courseNote','Source: Notion → Phy → Chapter 27 (Part 1), slides 11–20. Einstein equation: KEmax=hf−φ; stopping potential eVs=KEmax; cutoff frequency fc=φ/h; cutoff wavelength λc=hc/φ. Light intensity changes photocurrent, not KEmax. Current is relative, not an absolute ampere reading.');
+   }
   };
-  document.querySelectorAll('[data-qmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-qmode]').forEach(x=>x.classList.toggle('active',x===b));const slider=$c('cTemperature');const label=slider.parentElement.querySelector('span');if(b.dataset.qmode==='photo'){slider.min='100';slider.max='1500';slider.step='10';slider.value='500';label.firstChild.textContent='Frequency (THz) ';}else{slider.min='1000';slider.max='7000';slider.step='100';slider.value='3000';label.firstChild.textContent='Temperature (K) ';}draw(b.dataset.qmode);}));
-  $c('cTemperature').addEventListener('input',()=>draw(document.querySelector('[data-qmode].active')?.dataset.qmode||'blackbody'));draw('blackbody');
+  document.querySelectorAll('[data-qmode]').forEach(b=>b.addEventListener('click',()=>{
+   document.querySelectorAll('[data-qmode]').forEach(x=>x.classList.toggle('active',x===b));
+   const photo=b.dataset.qmode==='photo';
+   $c('cTemperature').min=photo?'100':'1000';$c('cTemperature').max=photo?'1500':'7000';$c('cTemperature').step=photo?'10':'100';$c('cTemperature').value=photo?'750':'3000';
+   const label=$c('cTemperature').parentElement.querySelector('span');label.firstChild.textContent=photo?'Frequency (THz) ':'Temperature (K) ';
+   draw(b.dataset.qmode);
+  }));
+  $c('cTemperature').addEventListener('input',()=>draw(document.querySelector('[data-qmode].active')?.dataset.qmode||'blackbody'));
+  $c('photoMetal').addEventListener('change',()=>draw('photo'));
+  $c('photoIntensity').addEventListener('input',()=>draw('photo'));
+  draw('blackbody');
  }
  const renderers={ohm:renderOhm,kirchhoff:renderKirchhoff,ac:renderAC,quantum:renderQuantum};
  tabs.forEach(tab=>tab.addEventListener('click',()=>{current=tab.dataset.course;tabs.forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});renderers[current]();}));
