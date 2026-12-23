@@ -67,43 +67,110 @@ $('voltage').addEventListener('input', updateCircuit);
 $('resistance').addEventListener('input', updateCircuit);
 updateCircuit();
 
-// Resistor colour-code decoder
-const colorData = [
-  ['black','Black',0,'#20242b'],['brown','Brown',1,'#8b542f'],['red','Red',2,'#d94b43'],
-  ['orange','Orange',3,'#e98b35'],['yellow','Yellow',4,'#e8ca43'],['green','Green',5,'#4b9b65'],
-  ['blue','Blue',6,'#477fc3'],['violet','Violet',7,'#8c64b4'],['grey','Grey',8,'#9299a2'],['white','White',9,'#f4f1e8']
+// Interactive resistor builder (IEC 60062): select a band, then apply or remove a colour.
+const resistorColors = [
+ {id:'black',name:'Black',digit:0,hex:'#20242b',mult:1,tol:null},
+ {id:'brown',name:'Brown',digit:1,hex:'#8b542f',mult:10,tol:1},
+ {id:'red',name:'Red',digit:2,hex:'#d94b43',mult:100,tol:2},
+ {id:'orange',name:'Orange',digit:3,hex:'#e98b35',mult:1000,tol:null},
+ {id:'yellow',name:'Yellow',digit:4,hex:'#e8ca43',mult:10000,tol:null},
+ {id:'green',name:'Green',digit:5,hex:'#4b9b65',mult:100000,tol:.5},
+ {id:'blue',name:'Blue',digit:6,hex:'#477fc3',mult:1000000,tol:.25},
+ {id:'violet',name:'Violet',digit:7,hex:'#8c64b4',mult:10000000,tol:.1},
+ {id:'grey',name:'Grey',digit:8,hex:'#9299a2',mult:100000000,tol:.05},
+ {id:'white',name:'White',digit:9,hex:'#f4f1e8',mult:1000000000,tol:null},
+ {id:'gold',name:'Gold',digit:null,hex:'#c5a348',mult:.1,tol:5},
+ {id:'silver',name:'Silver',digit:null,hex:'#b6bdc6',mult:.01,tol:10}
 ];
-const multipliers = [...colorData, ['gold','Gold',-1,'#c5a348'],['silver','Silver',-2,'#b6bdc6']];
-const tolerance = {gold:'±5%',silver:'±10%',brown:'±1%',red:'±2%'};
-function fillColorSelect(select, data) {
-  select.innerHTML = data.map(item => '<option value="' + item[0] + '">' + item[1] + '</option>').join('');
+const resistorState={count:4,selected:0,bands:['brown','black','red','gold']};
+const bandRoles=()=>resistorState.count===4?['1st digit','2nd digit','Multiplier','Tolerance']:['1st digit','2nd digit','3rd digit','Multiplier','Tolerance'];
+function allowedColors(index){
+ const isDigit=resistorState.count===4?index<2:index<3;
+ if(isDigit)return resistorColors.filter(c=>c.digit!==null);
+ if(index===resistorState.count-2)return resistorColors;
+ return resistorColors.filter(c=>c.tol!==null);
 }
-fillColorSelect($('resBand1'), colorData);
-fillColorSelect($('resBand2'), colorData);
-fillColorSelect($('resBand3'), multipliers);
-$('resBand1').value = 'brown'; $('resBand2').value = 'black'; $('resBand3').value = 'red';
-function formatOhms(value) {
-  if (value >= 1e6) return (value / 1e6).toPrecision(3).replace(/\.?0+$/,'') + ' MΩ';
-  if (value >= 1e3) return (value / 1e3).toPrecision(3).replace(/\.?0+$/,'') + ' kΩ';
-  return value.toLocaleString(undefined,{maximumFractionDigits:3}) + ' Ω';
+function formatOhms(value){
+ if(!Number.isFinite(value))return '—';
+ if(value===0)return '0 Ω';
+ if(value>=1e9)return (value/1e9).toPrecision(3).replace(/\.?0+$/,'')+' GΩ';
+ if(value>=1e6)return (value/1e6).toPrecision(3).replace(/\.?0+$/,'')+' MΩ';
+ if(value>=1e3)return (value/1e3).toPrecision(3).replace(/\.?0+$/,'')+' kΩ';
+ if(value<1)return (value*1e3).toPrecision(3).replace(/\.?0+$/,'')+' mΩ';
+ return Number(value.toPrecision(4)).toLocaleString()+' Ω';
 }
-function updateResistor() {
-  const b1 = colorData.find(x => x[0] === $('resBand1').value);
-  const b2 = colorData.find(x => x[0] === $('resBand2').value);
-  const b3 = multipliers.find(x => x[0] === $('resBand3').value);
-  const b4 = $('resBand4').value;
-  const ohms = (b1[2] * 10 + b2[2]) * Math.pow(10,b3[2]);
-  const result = formatOhms(ohms) + ' ' + tolerance[b4];
-  $('resistorResult').textContent = result;
-  $('resistorPreviewValue').textContent = result;
-  [$('band1'),$('band2'),$('band3'),$('band4')].forEach((band,i) => {
-    const key = [b1[0],b2[0],b3[0],b4][i];
-    const entry = multipliers.find(x => x[0] === key);
-    band.style.background = entry ? entry[3] : '#c5a348';
-  });
+function resistorValue(){
+ const colors=resistorState.bands.map(id=>resistorColors.find(c=>c.id===id)||null);
+ if(colors.some(c=>!c))return null;
+ const digits=colors.slice(0,resistorState.count-2).map(c=>c.digit);
+ const significant=Number(digits.join(''));
+ const multiplier=colors[resistorState.count-2].mult;
+ const tolerance=colors[resistorState.count-1].tol;
+ if(digits.some(d=>d===null)||multiplier===undefined||tolerance===null)return null;
+ return {ohms:significant*multiplier,tolerance};
 }
-['resBand1','resBand2','resBand3','resBand4'].forEach(id => $(id).addEventListener('change',updateResistor));
-updateResistor();
+function renderResistor(){
+ const roles=bandRoles();
+ const body=$('resistorBody');
+ body.innerHTML='';
+ resistorState.bands.forEach((id,index)=>{
+  const color=resistorColors.find(c=>c.id===id);
+  const band=document.createElement('i');
+  band.className='res-band'+(index===resistorState.selected?' active':'')+(index===resistorState.count-1?' tolerance-band':'');
+  band.style.background=color?color.hex:'transparent';
+  band.title=(color?color.name:'No colour')+' · '+roles[index];
+  band.setAttribute('aria-label',band.title);
+  band.addEventListener('click',()=>{resistorState.selected=index;renderResistor();});
+  body.appendChild(band);
+ });
+ $('bandCountLabel').textContent=resistorState.count+'-BAND';
+ $('resistorTypeCaption').textContent=resistorState.count+'-BAND · IEC 60062';
+ $('bandSlots').innerHTML='';
+ roles.forEach((role,index)=>{
+  const color=resistorColors.find(c=>c.id===resistorState.bands[index]);
+  const slot=document.createElement('button');
+  slot.type='button';slot.className='band-slot'+(index===resistorState.selected?' active':'');
+  slot.innerHTML='<i class="slot-swatch"></i><span class="slot-name"></span><span class="slot-role"></span>';
+  slot.querySelector('.slot-swatch').style.background=color?color.hex:'repeating-linear-gradient(45deg,#29384a 0 3px,#1b2838 3px 6px)';
+  slot.querySelector('.slot-name').textContent=color?color.name:'Empty';
+  slot.querySelector('.slot-role').textContent=role;
+  slot.addEventListener('click',()=>{resistorState.selected=index;renderResistor();});
+  $('bandSlots').appendChild(slot);
+ });
+ $('selectedBandLabel').textContent='EDIT: '+roles[resistorState.selected].toUpperCase();
+ $('colorPalette').innerHTML='';
+ allowedColors(resistorState.selected).forEach(color=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='color-choice';button.innerHTML='<i></i><span></span>';
+  button.querySelector('i').style.background=color.hex;
+  button.querySelector('span').textContent=color.name;
+  button.addEventListener('click',()=>{resistorState.bands[resistorState.selected]=color.id;renderResistor();});
+  $('colorPalette').appendChild(button);
+ });
+ const value=resistorValue();
+ if(!value){
+  $('resistorResult').textContent='Choose valid colours';
+  $('resistorPreviewValue').textContent='Choose your bands';
+  $('resistorRange').textContent='Pick a colour for every band';
+ }else{
+  const toleranceAmount=value.ohms*value.tolerance/100;
+  $('resistorResult').textContent=formatOhms(value.ohms)+' ±'+value.tolerance+'%';
+  $('resistorPreviewValue').textContent=formatOhms(value.ohms)+' ±'+value.tolerance+'%';
+  $('resistorRange').textContent=formatOhms(value.ohms-toleranceAmount)+' – '+formatOhms(value.ohms+toleranceAmount);
+ }
+ $('clearBand').disabled=!resistorState.bands[resistorState.selected];
+ $('builderHint').textContent=resistorState.bands[resistorState.selected]?'Selected: '+roles[resistorState.selected]+'. Choose another colour or remove it.':'This band is empty. Pick a colour from the palette.';
+}
+function setBandCount(count){
+ resistorState.count=count;resistorState.selected=0;
+ resistorState.bands=count===4?['brown','black','red','gold']:['brown','black','black','red','brown'];
+ document.querySelectorAll('.mode-btn').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.mode)===count));
+ renderResistor();
+}
+document.querySelectorAll('.mode-btn').forEach(btn=>btn.addEventListener('click',()=>setBandCount(Number(btn.dataset.mode))));
+$('clearBand').addEventListener('click',()=>{resistorState.bands[resistorState.selected]=null;renderResistor();});
+$('resetResistor').addEventListener('click',()=>setBandCount(resistorState.count));
+renderResistor();
 
 // Calculator helpers: exactly two non-negative finite values determine the third.
 function readNumber(id) {
