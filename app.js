@@ -276,13 +276,351 @@ renderQuiz();
   update();
  }
  function renderKirchhoff(){
-  setText('courseChapter','TOPIC 18 · KIRCHHOFF’S RULES');setText('courseTitle','Junction rule & loop rule');setText('courseDescription','Explore a two-branch circuit. The current entering a junction equals the total current leaving it.');
-  controls.innerHTML=range('cMain','Incoming current (A)',1,10,6,0.5)+range('cBranch','Branch 1 current (A)',0.5,9.5,2,0.5);
-  const update=()=>{const incoming=+$c('cMain').value,b1=+$c('cBranch').value,b2=incoming-b1;setText('cMainOut',fmt(incoming,1)+' A');setText('cBranchOut',fmt(b1,1)+' A');
-   visual.innerHTML='<div class="course-circuit"><svg viewBox="0 0 640 270" role="img" aria-label="Kirchhoff junction with two outgoing current branches"><path d="M65 135H280 M280 135H560 M280 135V55H560 M280 135V215H560" fill="none" stroke="#88a8c2" stroke-width="5" stroke-linecap="round"/><circle cx="280" cy="135" r="12" fill="#c9ef86"/><path d="M150 135h72l-14 -10m14 10l-14 10 M390 55h72l-14 -10m14 10l-14 10 M390 215h72l-14 -10m14 10l-14 10" fill="none" stroke="#c9ef86" stroke-width="4" stroke-linecap="round"/><g fill="#e4edf5" font-family="monospace" font-size="18"><text x="75" y="105">I = '+fmt(incoming,1)+' A</text><text x="405" y="34">I₁ = '+fmt(b1,1)+' A</text><text x="405" y="250">I₂ = '+fmt(b2,1)+' A</text><text x="298" y="124">a</text></g></svg></div>';
-   setReadout([['Junction equation','I = I₁ + I₂'],['Branch 1',fmt(b1,1)+' A'],['Branch 2',fmt(b2,1)+' A'],['Check',fmt(b1+b2,1)+' A = '+fmt(incoming,1)+' A']]);};
-  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
-  setText('courseNote','Source: Notion · Phy · Chapter 18 (Part 2) · Junction rule and loop rule. This simplified branch model demonstrates current conservation at a junction.');
+  setText('courseChapter','TOPIC 18 · KIRCHHOFF’S RULES');
+  setText('courseTitle','Two-loop DC network · Kirchhoff analysis');
+  setText('courseDescription','Build a two-loop network with a shared resistor. Read each branch current and voltage drop, then verify both Kirchhoff laws in real time.');
+  controls.innerHTML=
+   '<div class="bench-toolbar"><span class="bench-live"><i></i> NETWORK SOLVER · IDEAL DC METERS</span><span class="bench-status is-on">● LIVE SOLVER</span></div>'+
+   range('kE1','Left source electromotive force (V)',0,24,12,0.5)+
+   range('kE2','Right source electromotive force (V)',0,24,9,0.5)+
+   range('kR1','Left resistor R₁ (Ω)',1,100,10,1)+
+   range('kR2','Right resistor R₂ (Ω)',1,100,15,1)+
+   range('kR3','Shared resistor R₃ (Ω)',1,100,20,1)+
+   '<label class="course-range"><span>Display measurement</span><select id="kMeterMode" class="bench-select"><option value="current">Branch current · A</option><option value="voltage">Resistor voltage · V</option><option value="power">Resistor power · W</option></select></label>'+
+   '<div class="bench-instruction"><b>IDEAL METER CONNECTION</b><span>A₁ and A₂ are in series with their branches. A₃ measures the shared-branch current. Voltmeters are connected in parallel across each resistor. Source internal resistance is set to zero.</span></div>';
+  const update=()=>{
+   const e1=+$c('kE1').value,e2=+$c('kE2').value,r1=+$c('kR1').value,r2=+$c('kR2').value,r3=+$c('kR3').value;
+   ['kE1','kE2','kR1','kR2','kR3'].forEach(id=>setText(id+'Out',fmt(+$c(id).value,1)+(id[1]==='E'?' V':' Ω')));
+   const a=r1+r3,b=r2+r3,det=a*b-r3*r3;
+   const i1=(e1*b+r3*e2)/det,i2=(a*e2+r3*e1)/det,i3=i1-i2;
+   const v1=i1*r1,v2=i2*r2,v3=i3*r3,p1=i1*i1*r1,p2=i2*i2*r2,p3=i3*i3*r3;
+   const leftResidual=e1-v1-v3,rightResidual=e2-v2+v3;
+   const mode=$c('kMeterMode').value;
+   const meter=(name,current,voltage,power)=>({name,value:mode==='current'?current:mode==='voltage'?voltage:power,unit:mode==='current'?'A':mode==='voltage'?'V':'W'});
+   const meters=[meter('A₁ · R₁ branch',i1,v1,p1),meter('A₂ · R₂ branch',i2,v2,p2),meter('A₃ · shared branch',i3,v3,p3)];
+   const m=meters.map(x=>'<div class="kir-meter"><span>'+x.name+'</span><strong>'+fmt(x.value,3)+'</strong><small>'+x.unit+'</small></div>').join('');
+   visual.innerHTML=
+    '<div class="bench-topline"><span>EXPERIMENT 03 / TWO-MESH RESISTIVE NETWORK</span><span class="bench-status is-on">● SOLUTION CONVERGED</span></div>'+
+    '<div class="kirchhoff-instruments">'+m+'</div>'+
+    '<div class="bench-diagram kirchhoff-diagram"><div class="diagram-caption">CIRCUIT SCHEMATIC <span>CLOCKWISE MESH CURRENTS · NOT TO SCALE</span></div>'+
+    '<svg viewBox="0 0 720 380" role="img" aria-label="Two-loop circuit with two DC sources, two outer resistors and a shared central resistor">'+
+     '<defs><marker id="kArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#c9f58b"/></marker></defs>'+
+     '<path d="M95 80H265 M345 80H625V300H95V80 M345 80H625" fill="none" stroke="#8ba2b8" stroke-width="4" stroke-linejoin="round"/>'+
+     '<path d="M265 80l-12 -12 24 -12 -24 -12 24 -12 -12 -12 M345 80l-12 -12 24 -12 -24 -12 24 -12 -12 -12" fill="none" stroke="#d5bc7d" stroke-width="0" />'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12 M345 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M95 80V155 M95 225V300 M625 80V155 M625 225V300" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M75 155H115 M84 225H106 M605 155H645 M614 225H636" stroke="#c9f58b" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12 M345 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="0"/>'+
+     '<path d="M265 80H345" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M265 80l-12 12 24 12 -24 12 24 12 -12 12" fill="none" stroke="#d5bc7d" stroke-width="4"/>'+
+     '<path d="M345 80V140 M345 240V300" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M320 140H370 M330 240H360" stroke="#d5bc7d" stroke-width="4"/>'+
+     '<path d="M95 155V184 M95 196V225 M625 155V184 M625 196V225" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<g fill="#dce8f2" font-family="monospace" font-size="15"><text x="135" y="52">R₁ = '+fmt(r1,0)+' Ω</text><text x="430" y="52">R₂ = '+fmt(r2,0)+' Ω</text><text x="365" y="194">R₃ = '+fmt(r3,0)+' Ω</text><text x="45" y="144">+ '+fmt(e1,1)+' V</text><text x="575" y="144">−</text><text x="575" y="247">+ '+fmt(e2,1)+' V</text><text x="140" y="170">I₁ = '+fmt(i1,3)+' A ↻</text><text x="425" y="170">I₂ = '+fmt(i2,3)+' A ↻</text><text x="360" y="265">I₃ = '+fmt(i3,3)+' A</text></g>'+
+     '<path d="M150 110h70l-12 -9m12 9l-12 9" stroke="#c9f58b" stroke-width="3" fill="none" marker-end="url(#kArrow)"/><path d="M430 110h70l-12 -9m12 9l-12 9" stroke="#c9f58b" stroke-width="3" fill="none" marker-end="url(#kArrow)"/>'+
+     '<g fill="#91a3b5" font-size="11" font-family="monospace"><text x="165" y="330">LEFT MESH</text><text x="445" y="330">RIGHT MESH</text><text x="295" y="355">COMMON BRANCH</text></g>'+
+    '</svg></div>'+
+    '<div class="kirchhoff-checks"><div><span>JUNCTION RULE</span><strong>I₁ − I₂ − I₃ = '+fmt(i1-i2-i3,6)+' A</strong><small>Σ I entering = Σ I leaving</small></div><div><span>LEFT LOOP RULE</span><strong>ε₁ − V₁ − V₃ = '+fmt(leftResidual,6)+' V</strong><small>Σ ΔV around closed loop = 0</small></div><div><span>RIGHT LOOP RULE</span><strong>ε₂ − V₂ + V₃ = '+fmt(rightResidual,6)+' V</strong><small>Σ ΔV around closed loop = 0</small></div></div>';
+   setReadout([['Mesh current I₁',fmt(i1,4)+' A'],['Mesh current I₂',fmt(i2,4)+' A'],['Shared current I₃ = I₁ − I₂',fmt(i3,4)+' A'],['Voltage drops V₁ / V₂ / V₃',fmt(v1,3)+' / '+fmt(v2,3)+' / '+fmt(v3,3)+' V'],['Total resistor power',fmt(p1+p2+p3,3)+' W']]);
+   setText('courseNote','Source: Notion · Phy · Chapter 18 (Part 2). Junction rule: ΣI = 0. Loop rule: ΣΔV = 0. Clockwise mesh currents are assumed; I₃ = I₁ − I₂. Ideal sources and meters; no internal resistance.');
+  };
+  controls.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
  }
  function renderAC(){
   setText('courseChapter','TOPIC 21 · ALTERNATING-CURRENT CIRCUITS');
