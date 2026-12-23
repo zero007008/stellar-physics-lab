@@ -217,14 +217,27 @@ renderQuiz();
   controls.innerHTML=
    '<div class="bench-toolbar"><span class="bench-live"><i></i> VIRTUAL BENCH · IDEAL METERS</span><button type="button" class="bench-switch on" id="benchPower">POWER ON</button></div>'+
    range('cVoltage','DC supply voltage',0,24,12,0.5)+
-   range('cResistance','Load resistance',10,1000,100,10)+
+   '<label class="course-range"><span>Load model</span><select id="loadModel" class="bench-select"><option value="fixed">Fixed resistor</option><option value="wire">Conductor · resistivity model</option></select></label>'+
+   range('cResistance','Fixed load resistance',10,1000,100,10)+
+   '<div class="wire-controls" id="wireControls">'+
+   '<label class="course-range"><span>Conductor material</span><select id="wireMaterial" class="bench-select"><option value="copper">Copper · Cu</option><option value="aluminium">Aluminium · Al</option><option value="nichrome">Nichrome</option></select></label>'+
+   range('wireLength','Wire length (m)',1,100,10,1)+range('wireArea','Cross-sectional area (mm²)',0.1,10,1,0.1)+
+   range('wireTemp','Wire temperature (°C)',0,200,20,5)+'</div>'+
+   range('energyTime','Operating time (min)',1,60,10,1)+
    '<label class="course-range"><span>Meter function</span><select id="meterMode" class="bench-select"><option value="voltage">DC voltage · V</option><option value="current">DC current · A</option><option value="resistance">Resistance · Ω</option><option value="power">Power · W</option></select></label>'+
    '<label class="course-range"><span>Meter range</span><select id="meterRange" class="bench-select"><option value="auto">Auto range</option><option value="2">2 V / 2 A</option><option value="20">20 V / 20 A</option><option value="200">200 V / 200 A</option></select></label>';
   let powered=true;
   const update=()=>{
-   const v=+$c('cVoltage').value,r=+$c('cResistance').value,i=v/r,p=v*i;
+   const v=+$c('cVoltage').value,model=$c('loadModel').value,material=$c('wireMaterial').value;
+   const materialData={copper:{rho:.017,alpha:.0039},aluminium:{rho:.028,alpha:.0039},nichrome:{rho:1.10,alpha:.0004}}[material];
+   const wireL=+$c('wireLength').value,wireA=+$c('wireArea').value,wireT=+$c('wireTemp').value;
+   const r0=model==='wire'?materialData.rho*wireL/wireA:+$c('cResistance').value;
+   const r=model==='wire'?r0*(1+materialData.alpha*(wireT-20)):r0;
+   const i=r>0?v/r:0,p=v*i,minutes=+$c('energyTime').value,energyJ=p*minutes*60,energyWh=energyJ/3600;
+   $c('wireControls').style.display=model==='wire'?'grid':'none';$c('cResistance').parentElement.style.display=model==='fixed'?'grid':'none';
+   setText('wireLengthOut',wireL+' m');setText('wireAreaOut',fmt(wireA,1)+' mm²');setText('wireTempOut',wireT+' °C');setText('energyTimeOut',minutes+' min');
    const mode=$c('meterMode').value,rangeValue=$c('meterRange').value;
-   setText('cVoltageOut',fmt(v,1)+' V');setText('cResistanceOut',fmt(r,0)+' Ω');
+   setText('cVoltageOut',fmt(v,1)+' V');setText('cResistanceOut',fmt(r,3)+' Ω');
    const reading=mode==='voltage'?v:mode==='current'?i:mode==='resistance'?r:p;
    const unit={voltage:'V',current:'A',resistance:'Ω',power:'W'}[mode];
    const resistanceBlocked=mode==='resistance'&&powered;
@@ -255,11 +268,11 @@ renderQuiz();
        '<g fill="#93a6b8" font-size="12" font-family="monospace"><text x="130" y="294">SOURCE</text><text x="260" y="294">AMMETER</text><text x="430" y="294">VOLTMETER</text><text x="550" y="294">LOAD</text></g>'+
       '</svg><div class="bench-legend"><span><i class="legend-series"></i> Main current path</span><span><i class="legend-parallel"></i> Voltage measurement branch</span></div></div></div>'+
     '<div class="bench-instruction"><b>HOW TO MEASURE</b><span>Current: break the main path and insert the ammeter in series. Voltage: connect the voltmeter probes across the load in parallel. Never connect an ammeter directly across a voltage source.</span></div>';
-   setReadout([['Meter reading',readout],['Circuit current',powered?fmt(i,4)+' A':'0 A'],['Load voltage',powered?fmt(v,3)+' V':'0 V'],['Load power',powered?fmt(p,3)+' W':'0 W']]);
-   setText('courseNote','Ideal DC model. Source: Notion · Phy · Chapter 17 (Part 2). Ohm’s law: ΔV = IR. Electrical power: P = IΔV = I²R = ΔV²/R. Meter loading and internal resistance are neglected. Safety rule: isolate the source before using resistance/continuity mode.');
+   setReadout([['Meter reading',readout],['Circuit current',powered?fmt(i,4)+' A':'0 A'],['Load resistance',fmt(r,4)+' Ω'],['Load power',powered?fmt(p,3)+' W':'0 W'],['Energy used',powered?fmt(energyJ,1)+' J · '+fmt(energyWh,3)+' Wh':'0 J']]);
+   setText('courseNote',model==='wire'?'Conductor model based on Notion · Phy · Chapter 17 (Part 2): R₀ = ρL/A and R = R₀[1 + α(T − T₀)]. Material ρ and α are approximate reference values; T₀ = 20°C. Also: P = IΔV; E = Pt.':'Source: Notion · Phy · Chapter 17 (Part 2). ΔV = IR; R = ρL/A; R = R₀[1 + α(T − T₀)]; P = IΔV = I²R = ΔV²/R; E = Pt. Meter loading and internal resistance are neglected. Isolate the source before using resistance mode.');
    const sw=$c('benchPower');sw.textContent=powered?'POWER ON':'POWER OFF';sw.classList.toggle('on',powered);sw.classList.toggle('off',!powered);
   };
-  controls.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+  controls.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
   $c('benchPower').addEventListener('click',()=>{powered=!powered;update();});
   update();
  }
