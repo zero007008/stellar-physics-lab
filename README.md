@@ -6,7 +6,10 @@ An interactive, mobile-friendly Physics learning playground. Explore core concep
 
 - Physics topic cards: Mechanics, Electricity, Waves & Sound, Optics and Magnetism
 - Motion playground for initial velocity, acceleration and displacement
-- Ohm's law circuit model with live voltage, resistance and current values
+- Topic 17 DC measurement bench: source, digital ammeter/voltmeter/ohmmeter/power meter, resistivity and temperature model, power and energy calculations
+- Topic 18 two-loop Kirchhoff network solver with branch ammeters, parallel voltmeters, mesh-current equations, KCL/KVL residual checks
+- Topic 21 AC RMS meter model, capacitive reactance and phase relationship
+- Topic 27 blackbody and photoelectric visual models
 - Four-band resistor colour-code decoder with tolerance
 - Ohm's law and speed-distance-time calculators
 - Formula field notes and a short knowledge-check quiz
@@ -28,7 +31,7 @@ The motion playground uses the constant-acceleration equation `s = ut + 1/2 at^2
 
 ## Roadmap
 
-- Add structured lesson pages with worked examples
+- Expand theory notes, worked examples and visual experiments from each uploaded course chapter
 - Add more interactive experiments for waves, optics and magnetism
 - Expand the question bank and add progress tracking
 - Add Burmese/English lesson content
@@ -36,3 +39,24 @@ The motion playground uses the constant-acceleration equation `s = ut + 1/2 at^2
 ## License
 
 No license has been added yet. All rights remain with the repository owner until a license is chosen.
+
+
+## Course-based virtual laboratory
+
+The course lab is based on the user's Notion `Phy` materials:
+- Topic 17, Part 2 — current, resistance, resistivity, temperature variation, electrical energy and power.
+- Topic 18, Part 2 — Kirchhoff junction rule and loop rule.
+- Topic 21, Part 1 — AC circuit theory.
+- Topic 27, Part 1 — blackbody radiation and photoelectric effect.
+
+Topic 18 uses a two-mesh ideal DC network. For clockwise mesh currents:
+```
+(R1 + R3) I1 - R3 I2 = E1
+-R3 I1 + (R2 + R3) I2 = E2
+I3 = I1 - I2
+```
+The UI displays the three branch meter readings and checks the junction and loop residuals. The theory panel explains the sign convention and includes a worked numerical example.
+
+All instrument readings are computed by an ideal mathematical model. They are not measurements from physical hardware. Material resistivity/temperature coefficients are reference approximations. The Topic 27 spectrum curve remains a qualitative schematic, not a numerically sampled Planck spectrum.
+
+The course section uses constrained responsive SVGs and clipped overflow to avoid horizontal page spill on narrow screens.
