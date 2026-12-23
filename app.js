@@ -219,7 +219,7 @@ renderQuiz();
    '<div class="bench-toolbar"><span class="bench-live"><i></i> VIRTUAL BENCH · IDEAL METERS</span><button type="button" class="bench-switch on" id="benchPower">POWER ON</button></div>'+
    range('cVoltage','DC supply voltage',0,24,12,0.5)+
    '<label class="course-range"><span>Load model</span><select id="loadModel" class="bench-select"><option value="fixed">Fixed resistor</option><option value="wire">Conductor · resistivity model</option></select></label>'+
-   range('cResistance','Fixed load resistance',10,1000,100,10)+
+   range('cResistance','Fixed load resistance',1,1000,100,1)+
    '<div class="wire-controls" id="wireControls">'+
    '<label class="course-range"><span>Conductor material</span><select id="wireMaterial" class="bench-select"><option value="copper">Copper · Cu</option><option value="aluminium">Aluminium · Al</option><option value="nichrome">Nichrome</option></select></label>'+
    range('wireLength','Wire length (m)',1,100,10,1)+range('wireArea','Cross-sectional area (mm²)',0.1,10,1,0.1)+
@@ -242,7 +242,7 @@ renderQuiz();
    const wireL=+$c('wireLength').value,wireA=+$c('wireArea').value,wireT=+$c('wireTemp').value;
    const r0=model==='wire'?materialData.rho*wireL/wireA:+$c('cResistance').value;
    const r=model==='wire'?r0*(1+materialData.alpha*(wireT-20)):r0;
-   const i=r>0?v/r:0,p=v*i,minutes=+$c('energyTime').value,energyJ=p*minutes*60,energyWh=energyJ/3600;
+   const i=r>0?v/r:0,p=v*i,activePower=powered?p:0,minutes=+$c('energyTime').value,energyJ=activePower*minutes*60,energyWh=energyJ/3600;
    const tariff=Math.max(0,Number($c('energyTariff').value)||0),currency=$c('tariffCurrency').value;
    const energyKWh=energyWh/1000,bill=energyKWh*tariff;
    const mass=+$c('heatMass').value,specific=+$c('heatSpecific').value,tInitial=+$c('heatInitial').value,tFinal=+$c('heatFinal').value,efficiency=+$c('heatEfficiency').value/100;
