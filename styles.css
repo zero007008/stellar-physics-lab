@@ -266,3 +266,42 @@ body:before{
 .wire-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:13px;border:1px dashed #435363;border-radius:8px;background:#0b1218}
 .course-readout{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:720px){.wire-controls{grid-template-columns:minmax(0,1fr)}.course-readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Course theory, circuit instruments and responsive containment */
+html,body{max-width:100%;overflow-x:clip}
+#course-lab,.course-shell,.course-content,.course-visual,.course-controls,.course-readout,.course-theory{min-width:0;max-width:100%}
+.course-visual>*{min-width:0;max-width:100%}
+.course-visual svg{display:block;width:100%;max-width:100%;height:auto}
+.course-visual text{font-family:var(--mono)}
+.course-theory{padding:20px;border:1px solid #293744;border-radius:10px;background:linear-gradient(145deg,#101a24,#0a1118);color:#dce7f0;overflow:hidden}
+.theory-heading{margin-bottom:16px}.theory-heading>span{color:#c9f58b;font:9px var(--mono);letter-spacing:.12em}
+.theory-heading h4{margin:8px 0;color:#eef4fa;font-size:20px;letter-spacing:-.035em}
+.theory-heading p,.theory-grid p{margin:0;color:#9aabba;font-size:11px;line-height:1.75}
+.theory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theory-grid article{min-width:0;padding:14px;border:1px solid #2d3c49;border-radius:8px;background:#0b131b}
+.theory-grid h5{margin:0 0 8px;color:#d9e6f0;font:10px var(--mono);letter-spacing:.025em}
+.theory-equation{margin-top:10px;padding:10px;border-left:2px solid #c9f58b;background:#111f28;color:#d9f2ad;font:11px var(--mono);line-height:1.8;overflow-wrap:anywhere}
+.theory-footnote{margin:14px 0 0;color:#718497;font-size:9px;line-height:1.65}
+.kirchhoff-instruments{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.kir-meter{min-width:0;padding:12px;border:1px solid #3a4a57;border-radius:8px;background:linear-gradient(145deg,#26323b,#111920);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+.kir-meter span{color:#aebdca;font:9px var(--mono);overflow-wrap:anywhere}.kir-meter strong{grid-column:1;color:#d9f1b1;font:clamp(16px,2.5vw,23px) var(--mono);overflow-wrap:anywhere}.kir-meter small{grid-column:2;grid-row:2;color:#90a2b2;font:9px var(--mono)}
+.kirchhoff-diagram{display:block;width:100%;padding:12px}
+.kirchhoff-diagram svg{max-height:420px}
+.kirchhoff-checks{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kirchhoff-checks>div{min-width:0;padding:12px;border:1px solid #334553;border-radius:8px;background:#101922}
+.kirchhoff-checks span,.kirchhoff-checks strong,.kirchhoff-checks small{display:block;overflow-wrap:anywhere}
+.kirchhoff-checks span{color:#c9f58b;font:8px var(--mono);letter-spacing:.08em}
+.kirchhoff-checks strong{margin:8px 0;color:#e1ebf3;font:10px var(--mono)}
+.kirchhoff-checks small{color:#8193a4;font-size:9px;line-height:1.5}
+@media(max-width:680px){
+ .course-theory{padding:13px}
+ .theory-grid{grid-template-columns:minmax(0,1fr)}
+ .theory-heading h4{font-size:18px}
+ .kirchhoff-instruments{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .kir-meter{padding:8px 6px;grid-template-columns:minmax(0,1fr);gap:5px}
+ .kir-meter span{font-size:7px}.kir-meter strong{font-size:14px}.kir-meter small{grid-column:1;grid-row:auto}
+ .kirchhoff-checks{grid-template-columns:minmax(0,1fr)}
+ .kirchhoff-diagram{padding:4px}
+}
+@media(prefers-reduced-motion:reduce){.bench-live i,.photo-electron{animation:none!important}}
