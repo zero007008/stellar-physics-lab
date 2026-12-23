@@ -230,7 +230,7 @@ renderQuiz();
   let powered=true;
   const update=()=>{
    const v=+$c('cVoltage').value,model=$c('loadModel').value,material=$c('wireMaterial').value;
-   const materialData={copper:{rho:.017,alpha:.0039},aluminium:{rho:.028,alpha:.0039},nichrome:{rho:1.10,alpha:.0004}}[material];
+   const materialData={copper:{rho:.017,alpha:.0039},aluminium:{rho:.028,alpha:.0039},nichrome:{rho:1.50,alpha:.0004}}[material];
    const wireL=+$c('wireLength').value,wireA=+$c('wireArea').value,wireT=+$c('wireTemp').value;
    const r0=model==='wire'?materialData.rho*wireL/wireA:+$c('cResistance').value;
    const r=model==='wire'?r0*(1+materialData.alpha*(wireT-20)):r0;
