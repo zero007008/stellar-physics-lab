@@ -74,7 +74,7 @@ const resistorDefaults={4:['brown','black','red','gold'],5:['brown','black','bla
 const resistorState={count:4,selected:0,bands:[...resistorDefaults[4]]};
 const resistorRoles=()=>resistorState.count===4?['1st digit','2nd digit','Multiplier','Tolerance']:['1st digit','2nd digit','3rd digit','Multiplier','Tolerance'];
 const colorById=id=>resistorColors.find(color=>color.id===id)||null;
-function resistorAllowedColors(index){if(index<resistorState.count-2)return resistorColors.filter(color=>color.digit!==null);if(index===resistorState.count-2)return resistorColors;return resistorColors.filter(color=>color.tolerance!==null);}
+function resistorAllowedColors(index){if(index<resistorState.count-2)return resistorColors.filter(color=>color.digit!==null&&(index!==0||color.id!=='black'));if(index===resistorState.count-2)return resistorColors;return resistorColors.filter(color=>color.tolerance!==null);}
 function resistorFormat(value){
  if(!Number.isFinite(value))return '—';if(value===0)return '0 Ω';
  const units=[{limit:1e9,scale:1e9,suffix:' GΩ'},{limit:1e6,scale:1e6,suffix:' MΩ'},{limit:1e3,scale:1e3,suffix:' kΩ'}];
