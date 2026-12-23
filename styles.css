@@ -150,3 +150,55 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #b9ed
 }
 @media(max-width:380px){.section-wrap{width:calc(100% - 28px)}.brand{font-size:9px;gap:7px}.top-cta{font-size:9px;padding:9px 10px}.menu-toggle{margin-right:8px}.tool-fields{grid-template-columns:minmax(0,1fr)}.tool-fields label{font-size:10px}.tool-fields input{padding:11px 10px;font-size:11px}.band-slots{gap:3px}.band-slot{padding-inline:1px}.slot-name{font-size:6px}.palette-heading{font-size:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+
+/* Canvas correction: pure black surface with crisp white dotted grid */
+html,body{background:#050607!important}
+body:before{
+  background-image:radial-gradient(rgba(255,255,255,.78) .85px,transparent .95px)!important;
+  background-size:20px 20px!important;
+  opacity:.22!important;
+}
+.hero,.content-section,.quiz-section,.formula-section,.footer,
+.stats-strip,.lab-section{background:transparent!important}
+.lab-section{border-block-color:#252a30}
+.lab-layout{background:rgba(8,10,12,.94)}
+.lab-sidebar,.lab-workspace{background:rgba(10,12,14,.96)}
+.discipline-card,.tool-card,.quiz-card,.closing-cta{
+  background:rgba(12,14,17,.94)!important;
+  border-color:#30363d;
+}
+.simulation-stage{
+  background-color:#080a0c!important;
+  background-image:radial-gradient(rgba(255,255,255,.65) .8px,transparent .95px)!important;
+  background-size:18px 18px!important;
+  overflow:hidden!important;
+  contain:paint;
+}
+.stage-grid{
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)!important;
+  background-size:28px 28px!important;
+  pointer-events:none;
+}
+.track{left:9%;right:9%;max-width:82%;box-sizing:border-box}
+.moving-ball{
+  left:0;
+  top:50%;
+  transform:translate(-50%,-50%);
+  max-width:22px;
+  line-height:1;
+  white-space:nowrap;
+  z-index:2;
+  will-change:left;
+}
+.track{overflow:visible}
+.stage-equation,.stage-caption{z-index:1}
+.circuit-visual{max-width:calc(100% - 32px);min-width:0;box-sizing:border-box}
+.resistor-assembly,.resistor-shell,.resistor-core{max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:640px){
+ .simulation-stage{height:190px;max-width:100%;margin-inline:0}
+ .track{left:10%;right:10%;max-width:80%}
+ .stage-equation{left:14px;top:14px;font-size:12px}
+ .stage-caption{left:14px;right:14px;bottom:12px}
+ .moving-ball{font-size:23px}
+}
