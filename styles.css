@@ -202,3 +202,28 @@ body:before{
  .stage-caption{left:14px;right:14px;bottom:12px}
  .moving-ball{font-size:23px}
 }
+
+
+/* Course-based interactive visualization workspace */
+.course-section{padding-block:90px 110px;color:#e7edf5}
+.course-shell{border:1px solid #2d3a47;border-radius:14px;overflow:hidden;background:#0c1218;box-shadow:0 22px 60px #0005}
+.course-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#101923;border-bottom:1px solid #2d3a47}
+.course-tab{min-width:0;padding:17px 12px;border:0;border-right:1px solid #2d3a47;background:transparent;color:#91a1b2;font:10px var(--mono);cursor:pointer;transition:.2s}
+.course-tab:last-child{border-right:0}.course-tab.active{background:#1a2932;color:#c9f58b;box-shadow:inset 0 -2px #c9f58b}
+.course-content{padding:26px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.course-intro h3{margin:7px 0;color:#edf3fa;font-size:23px;letter-spacing:-.04em}.course-intro p{margin:0;color:#91a0b0;font-size:12px;line-height:1.7}
+.course-visual{min-width:0;min-height:270px;display:grid;place-items:center;padding:12px;background:#080d12;border:1px solid #293744;border-radius:10px;overflow:hidden}
+.course-graph{width:100%;height:auto;max-height:300px}.course-circuit{width:100%;max-width:650px}.course-circuit svg{width:100%;height:auto;display:block}
+.course-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.course-range{display:grid;gap:8px;color:#a9b8c7;font:10px var(--mono)}.course-range span{display:flex;justify-content:space-between;gap:8px}.course-range output{color:#c9f58b}.course-range input{width:100%;accent-color:#c9f58b}
+.course-readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.course-readout>div{min-width:0;padding:13px;border:1px solid #293744;border-radius:8px;background:#101922}
+.course-readout span,.course-readout strong{display:block;overflow-wrap:anywhere}.course-readout span{color:#8495a7;font:8px var(--mono);text-transform:uppercase;letter-spacing:.06em}.course-readout strong{margin-top:7px;color:#c9f58b;font:12px var(--mono)}
+.course-note{margin:0;color:#77899b;font-size:9px;line-height:1.6}
+.course-mode{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.course-mode-btn{padding:9px 12px;border:1px solid #344554;border-radius:7px;background:#121d26;color:#aebdca;font:9px var(--mono)}.course-mode-btn.active{border-color:#b9ed70;color:#c9f58b;background:#1b2a20}
+.photoelectric-model{width:100%;min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;color:#cbd8e5;font:11px var(--mono)}
+.photo-metal{position:relative;width:72%;height:25px;background:linear-gradient(90deg,#8b9ba8,#d4e0e8,#63788a);border-radius:4px;display:grid;place-items:center;color:#17232c;font-size:9px}
+.photo-electron{position:absolute;right:8%;top:-18px;width:11px;height:11px;border-radius:50%;background:#c9f58b;box-shadow:0 0 15px #c9f58b;animation:electron-rise 1.4s ease-in-out infinite alternate}
+.photon-beam{color:#8fc1ff;letter-spacing:.3em}.photo-electron-path{color:#c9f58b;font-size:18px}.photo-meter{color:#a8b8c8}
+@keyframes electron-rise{from{transform:translateY(0)}to{transform:translateY(-25px)}}
+@media(max-width:680px){.course-section{padding-block:65px 80px}.course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.course-tab{border-bottom:1px solid #2d3a47;padding:13px 8px;font-size:8px}.course-content{padding:15px}.course-controls{grid-template-columns:minmax(0,1fr)}.course-readout{grid-template-columns:repeat(2,minmax(0,1fr))}.course-visual{min-height:210px;padding:5px}.course-intro h3{font-size:20px}}
