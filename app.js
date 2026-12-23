@@ -350,6 +350,7 @@ renderQuiz();
    const phase=isCap?90:0;
    setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',(C*1e6)+' µF');setText('cVoltageACOut',vr+' V');setText('acResistanceOut',R+' Ω');
    $c('acResistance').parentElement.style.display=isCap?'none':'grid';
+   $c('cCapacitance').parentElement.style.display=isCap?'grid':'none';
    const mode=$c('acMeterMode').value;
    const showV=mode!=='current',showI=mode!=='voltage';
    const meter=(title,value,unit,shown)=>'<div class="bench-meter ac-digital-meter '+(shown?'':'meter-muted')+'"><div class="meter-brand">STELLAR <b>'+(unit==='V'?'ACV-21':'ACA-21')+'</b><small>IDEAL AC RMS METER</small></div><div class="meter-screen"><small>'+title+'</small><strong>'+(shown?fmt(value,unit==='V'?2:4):'— — —')+'</strong><em>'+(shown?unit+' RMS':'NOT SELECTED')+'</em></div><div class="meter-dial"><span>V~</span><span>A~</span><i></i></div><div class="meter-jacks"><span>COM</span><span>'+(unit==='V'?'VΩ':'A')+'</span></div></div>';
@@ -361,17 +362,17 @@ renderQuiz();
     pi+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+yi.toFixed(1)+' ';
    }
    const load=isCap?
-    '<path d="M285 18V52 M315 18V52" stroke="#c9f58b" stroke-width="4"/><text x="340" y="80" fill="#dce8f2" font-size="14">C = '+fmt(C*1e6,1)+' µF</text><text x="340" y="103" fill="#dce8f2" font-size="14">Xc = '+fmt(reactance,2)+' Ω</text>':
-    '<path d="M285 35l8 -13 14 26 14 -26 14 26 8 -13" fill="none" stroke="#d5bc7d" stroke-width="4"/><text x="340" y="80" fill="#dce8f2" font-size="14">R = '+fmt(R,1)+' Ω</text><text x="340" y="103" fill="#dce8f2" font-size="14">Z = R = '+fmt(reactance,2)+' Ω</text>';
+    '<path d="M500 35V62 M480 62H520 M480 92H520 M500 92V155" fill="none" stroke="#c9f58b" stroke-width="4"/><text x="340" y="80" fill="#dce8f2" font-size="14">C = '+fmt(C*1e6,1)+' µF</text><text x="340" y="103" fill="#dce8f2" font-size="14">Xc = '+fmt(reactance,2)+' Ω</text>':
+    '<path d="M500 35V58 l-13 10 26 14 -26 14 26 14 -13 10 V155" fill="none" stroke="#d5bc7d" stroke-width="4"/><text x="340" y="80" fill="#dce8f2" font-size="14">R = '+fmt(R,1)+' Ω</text><text x="340" y="103" fill="#dce8f2" font-size="14">Z = R = '+fmt(reactance,2)+' Ω</text>';
    visual.innerHTML='<div class="bench-topline"><span>EXPERIMENT 03 / SINGLE-ELEMENT AC CIRCUIT</span><span class="bench-status is-on">● AC SOURCE ACTIVE</span></div>'+
     '<div class="ac-meter-layout">'+meter('AC VOLTMETER · LOAD PARALLEL',vr,'V',showV)+meter('AC AMMETER · SERIES',ir,'A',showI)+'</div>'+
     '<div class="bench-diagram"><div class="diagram-caption">CIRCUIT CONNECTION <span>'+(isCap?'PURE CAPACITIVE LOAD':'PURE RESISTIVE LOAD')+'</span></div><svg viewBox="0 0 600 190" role="img" aria-label="AC generator, series ammeter and load with parallel voltmeter">'+
-    '<path d="M95 35H211 M259 35H285 M315 35H500V155H95V130 M95 60V35" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
+    '<path d="M95 35H211 M259 35H500V155H95V130 M95 60V35" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
     '<circle cx="95" cy="95" r="35" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="95" y="104" fill="#eaf3fc" text-anchor="middle" font-size="25">~</text>'+
     '<circle cx="235" cy="35" r="24" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="235" y="42" fill="#eaf3fc" font-size="19" text-anchor="middle">A</text>'+
     load+
-    '<path d="M285 35V100H282 M318 100H315V35" fill="none" stroke="#8fc1ff" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="300" cy="100" r="18" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="300" y="107" fill="#eaf3fc" font-size="17" text-anchor="middle">V</text>'+
-    '<g fill="#dce8f2" font-size="12" font-family="monospace"><text x="45" y="25">AC SOURCE</text><text x="190" y="75">A · SERIES</text><text x="326" y="145">V · PARALLEL</text><text x="340" y="125">f = '+f+' Hz</text></g></svg>'+
+    '<path d="M500 62H420V77 M420 113V92 M420 113V130H500" fill="none" stroke="#8fc1ff" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="420" cy="95" r="18" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="420" y="102" fill="#eaf3fc" font-size="17" text-anchor="middle">V</text>'+
+    '<g fill="#dce8f2" font-size="12" font-family="monospace"><text x="45" y="25">AC SOURCE</text><text x="190" y="75">A · SERIES</text><text x="390" y="155">V · PARALLEL</text><text x="340" y="125">f = '+f+' Hz</text></g></svg>'+
     '<div class="bench-legend"><span><i class="legend-series"></i> Ammeter in series</span><span><i class="legend-parallel"></i> Voltmeter in parallel</span></div></div>'+
     '<div class="ac-wave-panel"><div class="diagram-caption"><span>INSTANTANEOUS VOLTAGE & CURRENT</span><span>2 CYCLES · TIME →</span></div>'+svgGraph('<path d="'+pv+'" fill="none" stroke="#8fc1ff" stroke-width="3"/><path d="'+pi+'" fill="none" stroke="#c9f58b" stroke-width="3"/>','<g fill="#dce8f2" font-size="12"><text x="470" y="34">Voltage V</text><text x="470" y="51">Current I</text></g><circle cx="458" cy="30" r="4" fill="#8fc1ff"/><circle cx="458" cy="47" r="4" fill="#c9f58b"/>','2 cycles')+'</div>';
    setReadout([['Frequency / period',fmt(f,1)+' Hz / '+fmt(period,5)+' s'],['Angular frequency',fmt(omega,2)+' rad/s'],[isCap?'Capacitive reactance':'Resistance',fmt(reactance,2)+' Ω'],['Voltmeter · RMS / peak',fmt(vr,2)+' / '+fmt(vm,2)+' V'],['Ammeter · RMS / peak',fmt(ir,4)+' / '+fmt(im,4)+' A'],['Phase difference',phase+'° · '+(isCap?'I leads V':'V and I in phase')]]);
