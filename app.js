@@ -211,12 +211,56 @@ renderQuiz();
  }
  function setReadout(items){readout.innerHTML=items.map(x=>'<div><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');}
  function renderOhm(){
-  setText('courseChapter','TOPIC 17 · CURRENT AND RESISTANCE');setText('courseTitle','Ohm’s law & electrical power');setText('courseDescription','Change voltage and resistance to see how current and power respond. The current is calculated from V = IR.');
-  controls.innerHTML=range('cVoltage','Voltage (V)',1,24,12,1)+range('cResistance','Resistance (Ω)',5,120,60,1);
-  const update=()=>{const v=+$c('cVoltage').value,r=+$c('cResistance').value,i=v/r,p=v*i;setText('cVoltageOut',v+' V');setText('cResistanceOut',r+' Ω');visual.innerHTML='<div class="course-circuit"><svg viewBox="0 0 640 240" role="img" aria-label="Battery, resistor and current circuit"><path d="M90 115H220 M420 115H550V190H90V115 M90 115V190" fill="none" stroke="#8fb7d4" stroke-width="5" stroke-linecap="round"/><path d="M220 115l18 -17 18 34 18 -34 18 34 18 -34 18 34 18 -17h82" fill="none" stroke="#d7c28c" stroke-width="8" stroke-linejoin="round"/><path d="M75 95V135 M95 85V145" stroke="#c9ef86" stroke-width="5"/><g fill="#dce8f2" font-size="18" font-family="monospace"><text x="48" y="75">+'+v+' V</text><text x="270" y="75">R = '+r+' Ω</text><text x="260" y="218">I = '+fmt(i,3)+' A</text></g><path d="M130 190H500" stroke="#c9ef86" stroke-width="3" stroke-dasharray="7 9"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path></svg></div>';
-  setReadout([['Current (I)',fmt(i,3)+' A'],['Power (P)',fmt(p,2)+' W'],['Equation','I = V / R']]);};
-  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
-  setText('courseNote','Source: Notion · Phy · Chapter 17 (Part 2) · V = IR; P = IΔV; P = I²R = ΔV²/R.');
+  setText('courseChapter','TOPIC 17 · CURRENT, VOLTAGE & RESISTANCE');
+  setText('courseTitle','DC measurement bench · Ohm’s law');
+  setText('courseDescription','Build and measure a simple DC circuit. The ammeter must be connected in series; the voltmeter must be connected in parallel across the component.');
+  controls.innerHTML=
+   '<div class="bench-toolbar"><span class="bench-live"><i></i> VIRTUAL BENCH · IDEAL METERS</span><button type="button" class="bench-switch on" id="benchPower">POWER ON</button></div>'+
+   range('cVoltage','DC supply voltage',0,24,12,0.5)+
+   range('cResistance','Load resistance',10,1000,100,10)+
+   '<label class="course-range"><span>Meter function</span><select id="meterMode" class="bench-select"><option value="voltage">DC voltage · V</option><option value="current">DC current · A</option><option value="resistance">Resistance · Ω</option><option value="power">Power · W</option></select></label>'+
+   '<label class="course-range"><span>Meter range</span><select id="meterRange" class="bench-select"><option value="auto">Auto range</option><option value="2">2 V / 2 A</option><option value="20">20 V / 20 A</option><option value="200">200 V / 200 A</option></select></label>';
+  let powered=true;
+  const update=()=>{
+   const v=+$c('cVoltage').value,r=+$c('cResistance').value,i=v/r,p=v*i;
+   const mode=$c('meterMode').value,rangeValue=$c('meterRange').value;
+   setText('cVoltageOut',fmt(v,1)+' V');setText('cResistanceOut',fmt(r,0)+' Ω');
+   const reading=mode==='voltage'?v:mode==='current'?i:mode==='resistance'?r:p;
+   const unit={voltage:'V',current:'A',resistance:'Ω',power:'W'}[mode];
+   const measured=powered?(mode==='resistance'?r:mode==='current'?i:mode==='power'?p:v):0;
+   const overloaded=powered&&rangeValue!=='auto'&&Math.abs(measured)>Number(rangeValue);
+   const display=powered?(overloaded?'OL':fmt(measured,mode==='resistance'?1:3)):'----';
+   const meterTitle={voltage:'DC VOLTMETER',current:'DC AMMETER',resistance:'OHMMETER',power:'POWER METER'}[mode];
+   const formula={voltage:'V = I × R',current:'I = V / R',resistance:'R = V / I',power:'P = V × I'}[mode];
+   const readout=powered?(overloaded?'Over range · increase meter range':fmt(measured,mode==='resistance'?1:3)+' '+unit):'Circuit switched off';
+   visual.innerHTML=
+    '<div class="bench-topline"><span>EXPERIMENT 01 / DC SERIES CIRCUIT</span><span class="bench-status '+(powered?'is-on':'is-off')+'">'+(powered?'● CIRCUIT ENERGISED':'○ CIRCUIT ISOLATED')+'</span></div>'+
+    '<div class="bench-instruments">'+
+     '<div class="bench-meter"><div class="meter-brand">STELLAR <b>DMM-01</b><small>TRUE RMS · DIGITAL MULTIMETER</small></div><div class="meter-screen"><small>'+meterTitle+'</small><strong class="'+(overloaded?'overload':'')+'">'+display+'</strong><em>'+(powered?unit:'STANDBY')+'</em></div><div class="meter-dial"><span>V</span><span>Ω</span><span>A</span><span>W</span><i></i></div><div class="meter-jacks"><span>COM</span><span>VΩ</span><span>mA</span></div><div class="meter-leads"><i></i><i></i></div></div>'+
+     '<div class="bench-diagram"><div class="diagram-caption">LIVE CIRCUIT DIAGRAM <span>SCHEMATIC · NOT TO SCALE</span></div>'+
+      '<svg viewBox="0 0 720 330" role="img" aria-label="DC circuit with battery, ammeter in series, resistor and voltmeter in parallel">'+
+       '<defs><marker id="benchArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#c9f58b"/></marker></defs>'+
+       '<path d="M100 70H260 M340 70H570V260H100V70" fill="none" stroke="#8ba2b8" stroke-width="5" stroke-linejoin="round"/>'+
+       '<path d="M100 70V130 M100 185V260" stroke="#8ba2b8" stroke-width="5"/><path d="M77 130H123 M88 185H112" stroke="#c9f58b" stroke-width="5"/>'+
+       '<circle cx="300" cy="70" r="39" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="300" y="79" fill="#eaf3fc" font-size="28" text-anchor="middle">A</text>'+
+       '<path d="M300 109V145H570V70" fill="none" stroke="#8ba2b8" stroke-width="4" opacity=".0"/>'+
+       '<path d="M570 70V110 M570 215V260" fill="none" stroke="#8ba2b8" stroke-width="5"/>'+
+       '<path d="M535 110L605 110L605 215L535 215Z" fill="#121e2a" stroke="#d5bc7d" stroke-width="3"/><path d="M535 110l12 12 12 -12 12 12 12 -12 12 12 12 -12" fill="none" stroke="#d5bc7d" stroke-width="3"/>'+
+       '<path d="M570 110V215" stroke="#8ba2b8" stroke-width="3"/>'+
+       '<path d="M570 110H460V160" fill="none" stroke="#8fc1ff" stroke-width="3" stroke-dasharray="6 5"/><path d="M570 215H460V185" fill="none" stroke="#8fc1ff" stroke-width="3" stroke-dasharray="6 5"/>'+
+       '<circle cx="460" cy="172" r="28" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="460" y="181" fill="#eaf3fc" font-size="25" text-anchor="middle">V</text>'+
+       '<g fill="#dce8f2" font-family="monospace" font-size="15"><text x="45" y="105">DC</text><text x="45" y="122">'+fmt(v,1)+' V</text><text x="260" y="23">A · SERIES</text><text x="525" y="91">R LOAD</text><text x="525" y="242">'+fmt(r,0)+' Ω</text><text x="395" y="150">V · PARALLEL</text></g>'+
+       (powered?'<path d="M155 70H240 M355 70H520" stroke="#c9f58b" stroke-width="2" stroke-dasharray="7 8"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1s" repeatCount="indefinite"/></path>':'')+
+       '<g fill="#93a6b8" font-size="12" font-family="monospace"><text x="130" y="294">SOURCE</text><text x="260" y="294">AMMETER</text><text x="430" y="294">VOLTMETER</text><text x="550" y="294">LOAD</text></g>'+
+      '</svg><div class="bench-legend"><span><i class="legend-series"></i> Main current path</span><span><i class="legend-parallel"></i> Voltage measurement branch</span></div></div></div>'+
+    '<div class="bench-instruction"><b>HOW TO MEASURE</b><span>Current: break the main path and insert the ammeter in series. Voltage: connect the voltmeter probes across the load in parallel. Never connect an ammeter directly across a voltage source.</span></div>';
+   setReadout([['Meter reading',readout],['Circuit current',powered?fmt(i,4)+' A':'0 A'],['Load voltage',powered?fmt(v,3)+' V':'0 V'],['Load power',powered?fmt(p,3)+' W':'0 W']]);
+   setText('courseNote','Ideal DC model. Source: Notion · Phy · Chapter 17 (Part 2). Ohm’s law: ΔV = IR. Electrical power: P = IΔV = I²R = ΔV²/R. Meter loading and internal resistance are neglected.');
+   const sw=$c('benchPower');sw.textContent=powered?'POWER ON':'POWER OFF';sw.classList.toggle('on',powered);sw.classList.toggle('off',!powered);
+  };
+  controls.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+  $c('benchPower').addEventListener('click',()=>{powered=!powered;update();});
+  update();
  }
  function renderKirchhoff(){
   setText('courseChapter','TOPIC 18 · KIRCHHOFF’S RULES');setText('courseTitle','Junction rule & loop rule');setText('courseDescription','Explore a two-branch circuit. The current entering a junction equals the total current leaving it.');
