@@ -254,13 +254,12 @@ renderQuiz();
      '<div class="bench-diagram"><div class="diagram-caption">LIVE CIRCUIT DIAGRAM <span>SCHEMATIC · NOT TO SCALE</span></div>'+
       '<svg viewBox="0 0 720 330" role="img" aria-label="DC circuit with battery, ammeter in series, resistor and voltmeter in parallel">'+
        '<defs><marker id="benchArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#c9f58b"/></marker></defs>'+
-       '<path d="M100 70H260 M340 70H570V110 M570 215V260H100V70" fill="none" stroke="#8ba2b8" stroke-width="5" stroke-linejoin="round"/>'+
+       '<path d="M100 70H260 M340 70H570V110 M570 215V260H100V185 M100 130V70" fill="none" stroke="#8ba2b8" stroke-width="5" stroke-linejoin="round"/>'+
        '<path d="M100 70V130 M100 185V260" stroke="#8ba2b8" stroke-width="5"/><path d="M77 130H123 M88 185H112" stroke="#c9f58b" stroke-width="5"/>'+
        '<circle cx="300" cy="70" r="39" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="300" y="79" fill="#eaf3fc" font-size="28" text-anchor="middle">A</text>'+
        '<path d="M300 109V145H570V70" fill="none" stroke="#8ba2b8" stroke-width="4" opacity=".0"/>'+
        '<path d="M570 70V110 M570 215V260" fill="none" stroke="#8ba2b8" stroke-width="5"/>'+
-       '<path d="M535 110L605 110L605 215L535 215Z" fill="#121e2a" stroke="#d5bc7d" stroke-width="3"/><path d="M535 110l12 12 12 -12 12 12 12 -12 12 12 12 -12" fill="none" stroke="#d5bc7d" stroke-width="3"/>'+
-       '<path d="M570 110V215" stroke="#8ba2b8" stroke-width="3"/>'+
+       '<path d="M570 110l-15 15 30 15 -30 15 30 15 -30 15 15 15V215" fill="none" stroke="#d5bc7d" stroke-width="5" stroke-linejoin="round"/>'+
        '<path d="M570 110H460V160" fill="none" stroke="#8fc1ff" stroke-width="3" stroke-dasharray="6 5"/><path d="M570 215H460V185" fill="none" stroke="#8fc1ff" stroke-width="3" stroke-dasharray="6 5"/>'+
        '<circle cx="460" cy="172" r="28" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="460" y="181" fill="#eaf3fc" font-size="25" text-anchor="middle">V</text>'+
        '<g fill="#dce8f2" font-family="monospace" font-size="15"><text x="45" y="105">DC</text><text x="45" y="122">'+fmt(v,1)+' V</text><text x="260" y="23">A · SERIES</text><text x="525" y="91">R LOAD</text><text x="525" y="242">'+fmt(r,0)+' Ω</text><text x="395" y="150">V · PARALLEL</text></g>'+
