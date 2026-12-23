@@ -298,8 +298,8 @@ renderQuiz();
    const v1=i1*r1,v2=i2*r2,v3=i3*r3,p1=i1*i1*r1,p2=i2*i2*r2,p3=i3*i3*r3;
    const leftResidual=e1-v1-v3,rightResidual=e2-v2+v3;
    const mode=$c('kMeterMode').value;
-   const meter=(name,current,voltage,power)=>({name,value:mode==='current'?current:mode==='voltage'?voltage:power,unit:mode==='current'?'A':mode==='voltage'?'V':'W'});
-   const meters=[meter('A₁ · R₁ branch',i1,v1,p1),meter('A₂ · R₂ branch',i2,v2,p2),meter('A₃ · shared branch',i3,v3,p3)];
+   const meter=(index,current,voltage,power)=>({name:(mode==='current'?'A':mode==='voltage'?'V':'P')+index+' · '+(index==='3'?'shared branch':'branch '+index),value:mode==='current'?current:mode==='voltage'?voltage:power,unit:mode==='current'?'A':mode==='voltage'?'V':'W'});
+   const meters=[meter('1',i1,v1,p1),meter('2',i2,v2,p2),meter('3',i3,v3,p3)];
    const m=meters.map(x=>'<div class="kir-meter"><span>'+x.name+'</span><strong>'+fmt(x.value,3)+'</strong><small>'+x.unit+'</small></div>').join('');
    visual.innerHTML=
     '<div class="bench-topline"><span>EXPERIMENT 03 / TWO-MESH RESISTIVE NETWORK</span><span class="bench-status is-on">● SOLUTION CONVERGED</span></div>'+
@@ -307,9 +307,12 @@ renderQuiz();
     '<div class="bench-diagram kirchhoff-diagram"><div class="diagram-caption">CIRCUIT SCHEMATIC <span>CLOCKWISE MESH CURRENTS · NOT TO SCALE</span></div>'+
     '<svg viewBox="0 0 720 380" role="img" aria-label="Two-loop circuit with two batteries, two outer resistors, shared resistor and branch meters">'+
      '<defs><marker id="kArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#c9f58b"/></marker></defs>'+
-     '<path d="M95 80H170 M260 80H345 M345 80H430 M520 80H625 M95 80V145 M95 215V300H625V215 M625 145V80" fill="none" stroke="#8ba2b8" stroke-width="4" stroke-linejoin="round"/>'+
+     '<path d="M95 80H112 M148 80H170 M260 80H345 M345 80H430 M520 80H552 M588 80H625 M95 80V145 M95 215V300H625V215 M625 145V80" fill="none" stroke="#8ba2b8" stroke-width="4" stroke-linejoin="round"/>'+
      '<path d="M170 80l10 -13 15 26 15 -26 15 26 15 -13 M430 80l10 -13 15 26 15 -26 15 26 15 -13" fill="none" stroke="#d5bc7d" stroke-width="4" stroke-linejoin="round"/>'+
-     '<path d="M345 80V135 M345 245V300" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<path d="M345 80V92 M345 128V135 M345 245V300" fill="none" stroke="#8ba2b8" stroke-width="4"/>'+
+     '<circle cx="130" cy="80" r="18" fill="#172633" stroke="#8fc1ff" stroke-width="2.5"/><text x="130" y="86" fill="#eaf3fc" font-size="17" text-anchor="middle">A₁</text>'+
+     '<circle cx="570" cy="80" r="18" fill="#172633" stroke="#8fc1ff" stroke-width="2.5"/><text x="570" y="86" fill="#eaf3fc" font-size="17" text-anchor="middle">A₂</text>'+
+     '<circle cx="345" cy="110" r="18" fill="#172633" stroke="#8fc1ff" stroke-width="2.5"/><text x="345" y="116" fill="#eaf3fc" font-size="17" text-anchor="middle">A₃</text>'+
      '<path d="M345 135l-13 10 26 15 -26 15 26 15 -13 10" fill="none" stroke="#d5bc7d" stroke-width="4" stroke-linejoin="round"/>'+
      '<path d="M75 145H115 M84 215H106 M605 145H645 M614 215H636" stroke="#c9f58b" stroke-width="4"/>'+
      '<path d="M95 145V215 M625 145V215" stroke="#8ba2b8" stroke-width="4"/>'+
