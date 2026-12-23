@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="Explore physics with interactive lessons, calculators, circuit tools and experiments.">
+  <title>Stellar Physics Lab — Explore. Calculate. Understand.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Stellar Physics Lab home"><span class="brand-mark">✳</span><span>STELLAR<span class="brand-light"> / PHYSICS LAB</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#learn">Learn</a><a href="#lab">Virtual lab</a><a href="#tools">Tools</a><a href="#practice">Practice</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    <a class="top-cta" href="#lab">Open the lab <span>↗</span></a>
+  </header>
+
+  <main id="home">
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> YOUR INTERACTIVE PHYSICS PLAYGROUND</div>
+        <h1>Understand the<br><span class="gradient-text">universe</span> by doing.</h1>
+        <p class="hero-lead">Physics becomes clearer when you can experiment with it. Explore concepts, test equations and see the science behind every result.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#lab">Explore the lab <span>→</span></a><a class="text-link" href="#learn">Browse lessons <span>↗</span></a></div>
+        <div class="hero-meta"><div class="avatar-stack"><i>∑</i><i>Ω</i><i>λ</i></div><span>Learn at your own pace · Built for curious minds</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Abstract physics orbit illustration">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="planet"><span>Φ</span></div><div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div><div class="orbit-dot dot-c"></div>
+        <div class="visual-label label-top">FIG 01 <b>· ORBITAL MOTION</b></div><div class="visual-label label-bottom">EXPLORE THE UNKNOWN <span>✳</span></div>
+        <div class="float-chip chip-one"><span class="chip-icon">∑</span><span><small>NEWTON'S LAW</small><b>F = ma</b></span></div>
+        <div class="float-chip chip-two"><span class="chip-icon">Ω</span><span><small>OHM'S LAW</small><b>V = IR</b></span></div>
+      </div>
+    </section>
+
+    <section class="stats-strip section-wrap">
+      <div><strong>05</strong><span>Core disciplines</span></div><div><strong>06+</strong><span>Interactive tools</span></div><div><strong>∞</strong><span>Questions to explore</span></div><div class="stats-note">SCIENCE ISN'T JUST READ.<br><b>IT'S EXPERIENCED.</b></div>
+    </section>
+
+    <section class="content-section section-wrap" id="learn">
+      <div class="section-heading"><div><div class="eyebrow">01 / BUILD YOUR FOUNDATION</div><h2>Explore the fundamentals.</h2><p>Start with a concept. Follow your curiosity wherever it leads.</p></div><span class="section-index">01—05</span></div>
+      <div class="discipline-grid">
+        <article class="discipline-card card-mechanics"><div class="card-top"><span class="card-number">01</span><span class="card-symbol">↗</span></div><div class="discipline-art mechanics-art"><span class="art-ball"></span><span class="art-line"></span><span class="art-arc"></span></div><div><div class="card-kicker">MOTION & FORCE</div><h3>Mechanics</h3><p>Motion, forces, energy, momentum and the laws that shape movement.</p><a href="#motion" class="card-link">Explore mechanics <span>→</span></a></div></article>
+        <article class="discipline-card card-electric"><div class="card-top"><span class="card-number">02</span><span class="card-symbol">↗</span></div><div class="discipline-art electric-art"><span class="electric-core">ϟ</span><span class="electric-ring"></span></div><div><div class="card-kicker">CHARGE & CURRENT</div><h3>Electricity</h3><p>Understand voltage, current, resistance and simple circuits.</p><a href="#lab" class="card-link">Explore electricity <span>→</span></a></div></article>
+        <article class="discipline-card card-wave"><div class="card-top"><span class="card-number">03</span><span class="card-symbol">↗</span></div><div class="discipline-art wave-art"><svg viewBox="0 0 240 90" role="img" aria-label="Waveform"><path d="M0 45 C20 -5 40 -5 60 45 S100 95 120 45 S160 -5 180 45 S220 95 240 45"/></svg></div><div><div class="card-kicker">FREQUENCY & ENERGY</div><h3>Waves & Sound</h3><p>Discover frequency, wavelength, sound and wave behaviour.</p><a href="#formulas" class="card-link">Explore waves <span>→</span></a></div></article>
+        <article class="discipline-card card-optics"><div class="card-top"><span class="card-number">04</span><span class="card-symbol">↗</span></div><div class="discipline-art optics-art"><span class="lens"></span><span class="light-ray ray-one"></span><span class="light-ray ray-two"></span></div><div><div class="card-kicker">LIGHT & VISION</div><h3>Optics</h3><p>Explore reflection, refraction, lenses and the nature of light.</p><a href="#formulas" class="card-link">Explore optics <span>→</span></a></div></article>
+        <article class="discipline-card card-magnet"><div class="card-top"><span class="card-number">05</span><span class="card-symbol">↗</span></div><div class="discipline-art magnet-art"><span class="magnet-shape">N <i></i> S</span><span class="magnet-field"></span></div><div><div class="card-kicker">FIELDS & FORCES</div><h3>Magnetism</h3><p>Investigate magnetic fields, electromagnets and induction.</p><a href="#formulas" class="card-link">Explore magnetism <span>→</span></a></div></article>
+      </div>
+    </section>
+
+    <section class="lab-section" id="lab"><div class="section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">02 / EXPERIMENT WITHOUT LIMITS</div><h2>Your virtual physics lab.</h2><p>Change the values. Observe the outcome. Understand why.</p></div><span class="section-index">LAB—01</span></div>
+      <div class="lab-layout">
+        <aside class="lab-sidebar"><div class="lab-status"><span class="pulse-dot"></span> SIMULATION READY</div><h3>Motion<br>playground</h3><p>Explore how initial velocity and acceleration affect an object's motion.</p><div class="lab-tabs"><button class="lab-tab active" data-tab="motion">01 <span>Motion</span></button><button class="lab-tab" data-tab="ohm">02 <span>Ohm's law</span></button><button class="lab-tab" data-tab="resistor">03 <span>Resistor code</span></button></div><div class="lab-footnote">INTERACTIVE MODEL <span>v1.0</span></div></aside>
+        <div class="lab-workspace">
+          <div class="workspace-head"><div><span class="workspace-kicker">EXPERIMENT 01</span><h3 id="experimentTitle">Uniform acceleration</h3></div><span class="live-pill"><i></i> LIVE MODEL</span></div>
+          <div class="simulation-stage" id="motionStage"><div class="stage-grid"></div><div class="track"><div class="track-markers"><span>0 m</span><span>10 m</span><span>20 m</span><span>30 m</span><span>40 m</span></div><div class="moving-ball" id="movingBall">●</div></div><div class="stage-equation">s = ut + ½at²</div><div class="stage-caption">OBJECT POSITION <b id="positionLabel">0.0 m</b></div></div>
+          <div class="simulation-stage hidden" id="ohmStage"><div class="circuit-visual"><div class="circuit-wire"></div><div class="circuit-cell"><span>+</span><span>−</span></div><div class="circuit-resistor">R</div><div class="circuit-lamp" id="lamp">✦</div></div><div class="stage-equation">V = I × R</div><div class="stage-caption">CURRENT <b id="currentLabel">0.20 A</b></div></div>
+          <div class="simulation-stage hidden" id="resistorStage"><div class="resistor-preview"><span class="resistor-lead"></span><span class="resistor-body"><i id="band1"></i><i id="band2"></i><i id="band3"></i><i id="band4"></i></span><span class="resistor-lead"></span></div><div class="stage-equation" id="resistorPreviewValue">1 kΩ ±5%</div><div class="stage-caption">COLOR CODE <b>4-BAND RESISTOR</b></div></div>
+          <div class="lab-controls" id="motionControls"><label class="control-label">INITIAL VELOCITY <output id="velocityOut">2 m/s</output></label><input type="range" id="velocity" min="0" max="20" value="2"><div class="range-scale"><span>0 m/s</span><span>20 m/s</span></div><label class="control-label">ACCELERATION <output id="accelOut">2 m/s²</output></label><input type="range" id="acceleration" min="-5" max="10" step=".5" value="2"><div class="range-scale"><span>-5 m/s²</span><span>10 m/s²</span></div><div class="control-actions"><button class="button button-primary" id="runMotion">Run experiment <span>▶</span></button><button class="button button-quiet" id="resetMotion">Reset ↺</button></div></div>
+          <div class="lab-controls hidden" id="ohmControls"><label class="control-label">VOLTAGE <output id="voltageOut">12 V</output></label><input type="range" id="voltage" min="1" max="24" value="12"><div class="range-scale"><span>1 V</span><span>24 V</span></div><label class="control-label">RESISTANCE <output id="resistanceOut">60 Ω</output></label><input type="range" id="resistance" min="10" max="120" value="60"><div class="range-scale"><span>10 Ω</span><span>120 Ω</span></div><div class="result-line"><span>Calculated current</span><strong id="ohmResult">0.20 A</strong></div></div>
+          <div class="lab-controls hidden" id="resistorControls"><div class="resistor-selects"><label>Band 1<select id="resBand1"></select></label><label>Band 2<select id="resBand2"></select></label><label>Multiplier<select id="resBand3"></select></label><label>Tolerance<select id="resBand4"><option value="gold">Gold ±5%</option><option value="silver">Silver ±10%</option><option value="brown">Brown ±1%</option><option value="red">Red ±2%</option></select></label></div><div class="result-line"><span>Resistance value</span><strong id="resistorResult">1 kΩ ±5%</strong></div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="content-section section-wrap" id="tools"><div class="section-heading"><div><div class="eyebrow">03 / MAKE THE MATH MAKE SENSE</div><h2>Calculators & quick tools.</h2><p>Get instant results with the equations used in real physics.</p></div><span class="section-index">TOOLS—03</span></div>
+      <div class="tools-grid">
+        <article class="tool-card"><div class="tool-icon">Ω</div><div class="tool-tag">ELECTRICITY</div><h3>Ohm's law calculator</h3><p>Calculate voltage, current or resistance. Enter any two known values.</p><div class="tool-fields"><label>Voltage (V)<input id="calcV" type="number" min="0" step="any" placeholder="e.g. 12"></label><label>Current (A)<input id="calcI" type="number" min="0" step="any" placeholder="e.g. 0.5"></label><label>Resistance (Ω)<input id="calcR" type="number" min="0" step="any" placeholder="e.g. 24"></label></div><button class="button button-dark" id="calculateOhm">Calculate <span>→</span></button><div class="tool-result" id="ohmCalcResult" aria-live="polite">Enter two values to calculate the third.</div></article>
+        <article class="tool-card"><div class="tool-icon">↗</div><div class="tool-tag">MECHANICS</div><h3>Speed & distance</h3><p>Find speed, distance or time using the relationship between them.</p><div class="tool-fields"><label>Distance (m)<input id="calcD" type="number" min="0" step="any" placeholder="e.g. 100"></label><label>Time (s)<input id="calcT" type="number" min="0" step="any" placeholder="e.g. 20"></label><label>Speed (m/s)<input id="calcS" type="number" min="0" step="any" placeholder="e.g. 5"></label></div><button class="button button-dark" id="calculateSpeed">Calculate <span>→</span></button><div class="tool-result" id="speedCalcResult" aria-live="polite">Enter two values to calculate the third.</div></article>
+      </div>
+    </section>
+
+    <section class="formula-section" id="formulas"><div class="section-wrap"><div class="section-heading"><div><div class="eyebrow">04 / THE LANGUAGE OF PHYSICS</div><h2>Formula field notes.</h2><p>Essential equations, with the meaning behind each symbol.</p></div><span class="section-index">NOTES—∞</span></div>
+      <div class="formula-list">
+        <article class="formula-row"><div class="formula-domain">MECHANICS <span>01</span></div><div class="formula-main"><h3>Newton's second law</h3><p>Net force equals mass multiplied by acceleration.</p></div><div class="formula-equation">F = ma</div></article>
+        <article class="formula-row"><div class="formula-domain">ELECTRICITY <span>02</span></div><div class="formula-main"><h3>Ohm's law</h3><p>Voltage equals current multiplied by resistance.</p></div><div class="formula-equation">V = IR</div></article>
+        <article class="formula-row"><div class="formula-domain">ENERGY <span>03</span></div><div class="formula-main"><h3>Kinetic energy</h3><p>Energy of an object due to its motion.</p></div><div class="formula-equation">Eₖ = ½mv²</div></article>
+        <article class="formula-row"><div class="formula-domain">WAVES <span>04</span></div><div class="formula-main"><h3>Wave speed</h3><p>Wave speed equals frequency multiplied by wavelength.</p></div><div class="formula-equation">v = fλ</div></article>
+        <article class="formula-row"><div class="formula-domain">GRAVITY <span>05</span></div><div class="formula-main"><h3>Weight</h3><p>Gravitational force acting on an object's mass.</p></div><div class="formula-equation">W = mg</div></article>
+      </div>
+    </div></section>
+
+    <section class="quiz-section section-wrap" id="practice"><div class="quiz-copy"><div class="eyebrow">05 / CHECK YOUR UNDERSTANDING</div><h2>Curiosity is good.<br><span class="gradient-text">Testing it is better.</span></h2><p>Try a quick question and see how well your physics intuition is developing.</p><div class="quiz-progress"><span id="quizProgress"></span></div><small id="quizCount">QUESTION 01 / 03</small></div><div class="quiz-card"><div class="quiz-topic">QUICK KNOWLEDGE CHECK <span>✳</span></div><h3 id="quizQuestion">What is the SI unit of electrical resistance?</h3><div class="quiz-options" id="quizOptions"><button data-answer="Volt">Volt</button><button data-answer="Ohm">Ohm</button><button data-answer="Ampere">Ampere</button><button data-answer="Watt">Watt</button></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><button class="quiz-next" id="quizNext" disabled>Next question <span>→</span></button></div></section>
+
+    <section class="closing-cta section-wrap"><div class="closing-orbit">✳</div><div><div class="eyebrow">KEEP ASKING WHY</div><h2>The universe is waiting<br>to be understood.</h2></div><a class="button button-primary" href="#learn">Start exploring <span>↑</span></a></section>
+  </main>
+  <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">✳</span><span>STELLAR<span class="brand-light"> / PHYSICS LAB</span></span></a><span>MADE FOR THE CURIOUS. © <span id="year"></span></span><a href="https://github.com/zero007008/stellar-physics-lab" target="_blank" rel="noreferrer">OPEN SOURCE ↗</a></footer>
+  <script src="app.js"></script>
+</body>
+</html>
