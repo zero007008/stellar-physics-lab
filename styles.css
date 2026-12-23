@@ -59,3 +59,32 @@
  .color-choice{font-size:8px;padding:8px}
  .palette-heading{font-size:7px}
 }
+
+/* Interactive resistor workbench */
+.resistor-stage{display:block!important;height:auto;min-height:0;margin:22px 0 20px;padding:0;border:0;background:transparent;overflow:visible}
+.resistor-workbench{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:15px 16px 17px;border:1px solid #273544;border-radius:12px;background-color:#070a0f;background-image:radial-gradient(circle,#526171 1px,transparent 1.15px);background-size:17px 17px;box-shadow:inset 0 1px #ffffff08}
+.resistor-workbench:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0f 0%,#070a0f66 50%,#070a0f 100%)}
+.workbench-topline,.workbench-bottomline{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#77879a;font:8px var(--mono);letter-spacing:.11em}
+.workbench-topline span:first-child{display:flex;align-items:center;gap:8px}.workbench-topline i{width:6px;height:6px;border-radius:50%;background:#bfe978;box-shadow:0 0 9px #bfe978}
+.resistor-visual-wrap{width:100%;height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.resistor-assembly{display:flex;align-items:center;justify-content:center;width:min(100%,530px);padding:0 12px;min-width:0}
+.resistor-wire{height:4px;flex:1 1 90px;min-width:12px;max-width:130px;background:linear-gradient(180deg,#e6edf2,#75808b 48%,#dce3e9);box-shadow:0 1px 3px #000}
+.resistor-shell{display:flex;align-items:center;flex:0 1 300px;min-width:0;height:64px;filter:drop-shadow(0 9px 8px #0009)}
+.resistor-core{position:relative;display:flex;align-items:stretch;justify-content:space-evenly;gap:0;flex:1;min-width:0;height:64px;padding:0 12px;border-radius:15px;background:linear-gradient(180deg,#f9ebce,#e7d2aa 16%,#d4bc91 48%,#f0dfbc 82%,#b99e72);box-shadow:inset 0 2px 3px #fff9,inset 0 -5px 8px #79613c55;overflow:hidden}
+.resistor-core:before,.resistor-core:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#bda47a,#f7e8c8,#bda47a)}
+.resistor-core:before{left:0}.resistor-core:after{right:0}
+.shell-end{width:8px;height:48px;flex:0 0 8px;background:linear-gradient(90deg,#bca47b,#f2e0bd,#bca47b);border-radius:3px}
+.resistor-band{position:relative;z-index:3;display:block;flex:0 1 13px;width:13px;min-width:7px;height:100%;padding:0;border:0;border-radius:0;cursor:pointer;box-shadow:inset 1px 0 #ffffff38,inset -1px 0 #0004;transition:filter .16s,transform .16s}
+.resistor-band:focus-visible{outline:2px solid #d4ff8a;outline-offset:-3px}.resistor-band.selected{filter:brightness(1.18);box-shadow:inset 1px 0 #ffffff66,inset -1px 0 #0006,0 0 0 2px #c5f17b}
+.resistor-band.empty{background:repeating-linear-gradient(135deg,#8a7657 0 3px,#d5bd93 3px 6px)!important;opacity:.7}
+.workbench-bottomline{padding-top:10px;border-top:1px solid #ffffff14;font-size:7px}
+.resistor-live-value{display:grid;justify-items:center;gap:5px;padding-top:15px;text-align:center}.resistor-live-value span{color:#8292a5;font:8px var(--mono);letter-spacing:.15em}.resistor-live-value strong{color:#c7f27d;font:500 clamp(23px,5vw,31px) var(--mono);letter-spacing:-.055em}.resistor-live-value small{color:#8492a3;font:9px var(--mono)}
+.resistor-builder{max-width:680px;margin:0 auto}.builder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.builder-heading h4{margin:5px 0 0;color:#e3ebf4;font-size:13px;font-weight:600}
+.band-mode{display:flex;gap:3px;padding:3px;border:1px solid #2a3b50;border-radius:7px;background:#0b1521;flex-shrink:0}.mode-btn{padding:8px 10px;border:0;border-radius:5px;background:transparent;color:#9aabc0;font:9px var(--mono);cursor:pointer}.mode-btn.active{background:#c6ed7c;color:#17210c}
+.band-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:17px}.band-slot{display:grid;justify-items:center;gap:5px;min-width:0;padding:9px 3px;border:1px solid #293a4e;border-radius:7px;background:#0d1928;color:#d4deea;cursor:pointer}.band-slot.active{border-color:#c6ed7c;background:#14221a;box-shadow:0 0 0 1px #c6ed7c30}
+.slot-swatch{width:22px;height:22px;border:1px solid #ffffff40;border-radius:5px;box-shadow:inset 0 1px 2px #ffffff40}.slot-name{max-width:100%;font:8px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot-role{max-width:100%;color:#8192a7;font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palette-heading{display:flex;justify-content:space-between;gap:8px;margin:0 0 9px;color:#92a2b5;font:8px var(--mono);letter-spacing:.1em}.palette-heading span:last-child{color:#c6ed7c;text-align:right}
+.color-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.color-choice{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 7px;border:1px solid #2a3b50;border-radius:6px;background:#0d1928;color:#d0dbe7;font:8px var(--mono);cursor:pointer}.color-choice:hover,.color-choice:focus-visible{border-color:#c6ed7c;background:#17251b;outline:none}.color-choice.current{border-color:#c6ed7c;background:#17251b}.color-choice:disabled{opacity:.25;cursor:not-allowed}.color-choice i{width:14px;height:14px;flex:0 0 14px;border:1px solid #ffffff50;border-radius:4px;box-shadow:inset 0 1px 2px #ffffff55}
+.builder-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.builder-actions .button{padding:10px 12px;font-size:9px}.builder-actions button:disabled{opacity:.35;cursor:not-allowed}.builder-hint{min-height:16px;margin:9px 0 0;color:#8797aa;font-size:9px;line-height:1.5}
+@media(max-width:680px){.lab-workspace{padding:20px 14px 22px}.resistor-workbench{padding:12px 10px 14px;border-radius:9px}.resistor-visual-wrap{height:122px}.resistor-assembly{padding:0 5px}.resistor-shell{flex-basis:220px;height:53px}.resistor-core{height:53px;padding:0 9px}.shell-end{height:41px;width:7px;flex-basis:7px}.resistor-wire{height:3px;min-width:8px}.band-slots{gap:4px}.band-slot{padding:8px 1px}.slot-name{font-size:7px}.slot-role{font-size:6px}.color-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.color-choice{font-size:8px;padding:8px 5px}.builder-heading{align-items:flex-start}}
+@media(max-width:390px){.resistor-visual-wrap{height:108px}.resistor-shell{flex-basis:188px;height:49px}.resistor-core{height:49px;padding:0 7px}.color-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.palette-heading{font-size:7px}.band-mode{align-self:stretch}.mode-btn{padding:7px 8px}}
