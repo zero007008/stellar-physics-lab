@@ -272,14 +272,27 @@ renderQuiz();
   setText('courseNote','Source: Notion · Phy · Chapter 18 (Part 2) · Junction rule and loop rule. This simplified branch model demonstrates current conservation at a junction.');
  }
  function renderAC(){
-  setText('courseChapter','TOPIC 21 · ALTERNATING-CURRENT CIRCUITS');setText('courseTitle','AC waveform, frequency & phase');setText('courseDescription','Adjust the frequency and compare the current and voltage in a pure capacitor. In the course notes, capacitor voltage lags current by 90°.');
-  controls.innerHTML=range('cFrequency','Frequency (Hz)',1,100,50,1)+range('cCapacitance','Capacitance (µF)',1,50,8,1)+range('cVoltageAC','RMS voltage (V)',10,240,150,5);
-  const update=()=>{const f=+$c('cFrequency').value,c=+$c('cCapacitance').value*1e-6,v=+$c('cVoltageAC').value,xc=1/(2*Math.PI*f*c),i=v/xc;setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',c*1e6+' µF');setText('cVoltageACOut',v+' V');
-   let p1='',p2='';for(let x=0;x<=570;x+=3){const t=x/570*2*Math.PI*2,y1=125-75*Math.sin(t),y2=125-75*Math.sin(t+Math.PI/2);p1+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+y1.toFixed(1)+' ';p2+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+y2.toFixed(1)+' ';}
-   visual.innerHTML=svgGraph('<path d="'+p1+'" fill="none" stroke="#8fc1ff" stroke-width="3"/><path d="'+p2+'" fill="none" stroke="#c9ef86" stroke-width="3"/>','<g fill="#dce8f2" font-size="12"><text x="470" y="34">Voltage</text><text x="470" y="51">Current</text></g><circle cx="458" cy="30" r="4" fill="#8fc1ff"/><circle cx="458" cy="47" r="4" fill="#c9ef86"/>','time →');
-   setReadout([['Period (T)','1/f = '+fmt(1/f,4)+' s'],['Capacitive reactance (Xc)',fmt(xc,2)+' Ω'],['RMS current',fmt(i,3)+' A'],['Phase difference','90° · I leads V']]);};
-  controls.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));update();
-  setText('courseNote','Source: Notion · Phy · Chapter 21 (Part 1) · f = 1/T; Xc = 1/(2πfC); Vrms = IrmsXc. AC phase display is a schematic waveform.');
+  setText('courseChapter','TOPIC 21 · ALTERNATING-CURRENT CIRCUITS');
+  setText('courseTitle','AC measurement bench · R and C circuits');
+  setText('courseDescription','Measure RMS voltage and current, inspect the sine-wave phase relationship, and observe how capacitive reactance changes with frequency and capacitance.');
+  controls.innerHTML=range('cFrequency','Source frequency',1,100,60,1)+
+   range('cCapacitance','Capacitance',1,50,8,1)+
+   range('cVoltageAC','AC source voltage (RMS)',10,240,150,5)+
+   '<label class="course-range"><span>Meter function</span><select id="acMeterMode" class="bench-select"><option value="voltage">AC voltage · V RMS</option><option value="current">AC current · A RMS</option></select></label>';
+  const update=()=>{
+   const f=+$c('cFrequency').value,c=+$c('cCapacitance').value*1e-6,vr=+$c('cVoltageAC').value;
+   const xc=1/(2*Math.PI*f*c),ir=vr/xc,vm=vr*Math.sqrt(2),im=ir*Math.sqrt(2),period=1/f;
+   setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',(c*1e6)+' µF');setText('cVoltageACOut',vr+' V');
+   const mode=$c('acMeterMode').value,reading=mode==='voltage'?vr:ir,unit=mode==='voltage'?'V':'A';
+   let pv='',pi='';for(let x=0;x<=570;x+=3){const t=x/570*2*Math.PI*2,yv=125-75*Math.sin(t),yi=125-75*Math.sin(t+Math.PI/2);pv+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+yv.toFixed(1)+' ';pi+=(x===0?'M':'L')+(42+x).toFixed(1)+' '+yi.toFixed(1)+' ';}
+   visual.innerHTML='<div class="bench-topline"><span>EXPERIMENT 02 / SINGLE-ELEMENT AC CIRCUIT</span><span class="bench-status is-on">● SOURCE ACTIVE</span></div>'+
+    '<div class="ac-meter-layout"><div class="bench-meter"><div class="meter-brand">STELLAR <b>ACM-02</b><small>AC TRUE RMS METER</small></div><div class="meter-screen"><small>'+(mode==='voltage'?'AC VOLTMETER · RMS':'AC AMMETER · RMS')+'</small><strong>'+fmt(reading,mode==='voltage'?2:4)+'</strong><em>'+unit+' RMS</em></div><div class="meter-dial"><span>V~</span><span>A~</span><span>Hz</span><i></i></div><div class="meter-jacks"><span>COM</span><span>VΩ</span><span>A</span></div></div>'+
+    '<div class="bench-diagram"><div class="diagram-caption">CAPACITOR AC CIRCUIT <span>PURE C LOAD</span></div><svg viewBox="0 0 600 190" role="img" aria-label="AC source connected to a capacitor"><path d="M95 35H280 M320 35H500V155H95V35" fill="none" stroke="#8ba2b8" stroke-width="4"/><circle cx="95" cy="95" r="35" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="95" y="104" fill="#eaf3fc" text-anchor="middle" font-size="25">~</text><path d="M280 35V72 M320 35V72 M270 72H330 M270 86H330 M300 86V155" fill="none" stroke="#c9f58b" stroke-width="4"/><g fill="#dce8f2" font-size="14" font-family="monospace"><text x="55" y="25">AC SOURCE</text><text x="340" y="83">C = '+fmt(c*1e6,1)+' µF</text><text x="340" y="105">Xc = '+fmt(xc,2)+' Ω</text><text x="340" y="127">f = '+fmt(f,1)+' Hz</text></g></svg></div></div>'+
+    '<div class="ac-wave-panel"><div class="diagram-caption"><span>VOLTAGE & CURRENT · TWO CYCLES</span><span>TIME →</span></div>'+svgGraph('<path d="'+pv+'" fill="none" stroke="#8fc1ff" stroke-width="3"/><path d="'+pi+'" fill="none" stroke="#c9f58b" stroke-width="3"/>','<g fill="#dce8f2" font-size="12"><text x="470" y="34">Voltage V</text><text x="470" y="51">Current I</text></g><circle cx="458" cy="30" r="4" fill="#8fc1ff"/><circle cx="458" cy="47" r="4" fill="#c9f58b"/>','2 cycles')+'</div>';
+   setReadout([['Period (T)',fmt(period,5)+' s'],['Capacitive reactance (Xc)',fmt(xc,2)+' Ω'],['RMS current',fmt(ir,4)+' A'],['Peak voltage / current',fmt(vm,2)+' V / '+fmt(im,4)+' A']]);
+   setText('courseNote','Source: Notion · Phy · Chapter 21 (Part 1). f = 1/T; ω = 2πf; Xc = 1/(2πfC); Vrms = Vmax/√2; Irms = Imax/√2; Vrms = IrmsXc. In a pure capacitor, voltage lags current by 90°. Ideal source and meters are assumed.');
+  };
+  controls.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));update();
  }
  function renderQuantum(){
   setText('courseChapter','TOPIC 27 · QUANTUM PHYSICS');setText('courseTitle','Blackbody radiation & photoelectric effect');setText('courseDescription','Change blackbody temperature to see the peak shift, or switch to the photon model to explore the photoelectric threshold.');
