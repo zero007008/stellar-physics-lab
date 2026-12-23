@@ -227,3 +227,30 @@ body:before{
 .photon-beam{color:#8fc1ff;letter-spacing:.3em}.photo-electron-path{color:#c9f58b;font-size:18px}.photo-meter{color:#a8b8c8}
 @keyframes electron-rise{from{transform:translateY(0)}to{transform:translateY(-25px)}}
 @media(max-width:680px){.course-section{padding-block:65px 80px}.course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.course-tab{border-bottom:1px solid #2d3a47;padding:13px 8px;font-size:8px}.course-content{padding:15px}.course-controls{grid-template-columns:minmax(0,1fr)}.course-readout{grid-template-columns:repeat(2,minmax(0,1fr))}.course-visual{min-height:210px;padding:5px}.course-intro h3{font-size:20px}}
+
+
+/* Precision virtual measurement bench */
+.bench-toolbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #344452;border-radius:9px;background:linear-gradient(120deg,#111d27,#0b1219)}
+.bench-live,.bench-status{font:9px var(--mono);letter-spacing:.09em;color:#a6b7c6}
+.bench-live i{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#b9ed70;box-shadow:0 0 12px #b9ed70}
+.bench-switch{border:1px solid #789d43;border-radius:5px;padding:9px 13px;background:#20301b;color:#d8f5a6;font:9px var(--mono);letter-spacing:.08em;cursor:pointer}
+.bench-switch.off{border-color:#58616b;background:#20252b;color:#a4adb6}
+.bench-select{width:100%;padding:11px 12px;border:1px solid #344554;border-radius:6px;background:#101922;color:#dbe7f1;font:11px var(--mono);outline:none}
+.bench-select:focus{border-color:#a9d66d}
+.bench-topline{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;color:#8fa1b2;font:9px var(--mono);letter-spacing:.09em}
+.bench-status.is-on{color:#c9f58b}.bench-status.is-off{color:#e3a17f}
+.bench-instruments{width:100%;display:grid;grid-template-columns:minmax(170px,.72fr) minmax(0,2fr);gap:13px;align-items:stretch}
+.bench-meter{position:relative;min-width:0;padding:13px;border:1px solid #3c4a55;border-radius:10px;background:linear-gradient(145deg,#26323b,#111920 65%);box-shadow:inset 0 1px #ffffff18,0 10px 28px #0007;display:flex;flex-direction:column;gap:11px}
+.meter-brand{color:#d9e3ec;font:10px var(--mono);letter-spacing:.08em}.meter-brand b{color:#c9f58b}.meter-brand small{display:block;margin-top:4px;color:#8e9ca8;font-size:7px}
+.meter-screen{min-height:100px;padding:10px;border:1px solid #53665a;border-radius:4px;background:linear-gradient(135deg,#a5b99b,#71866d);box-shadow:inset 0 2px 8px #101a1580;color:#172218;display:flex;flex-direction:column;justify-content:space-between}
+.meter-screen small{font:8px var(--mono);letter-spacing:.08em}.meter-screen strong{font:clamp(23px,4vw,34px) var(--mono);letter-spacing:-.06em;overflow-wrap:anywhere}.meter-screen strong.overload{font-size:27px;color:#8e241d}.meter-screen em{font:9px var(--mono);font-style:normal;text-align:right}
+.meter-dial{position:relative;display:flex;justify-content:space-around;align-items:center;min-height:35px;border-radius:30px;background:#10171d;border:1px solid #3c4a55;color:#9aabba;font:10px var(--mono)}
+.meter-dial i{position:absolute;left:50%;top:4px;width:2px;height:13px;background:#c9f58b;transform:rotate(28deg);transform-origin:bottom}
+.meter-jacks{display:flex;justify-content:space-around;color:#a7b4bf;font:7px var(--mono)}
+.meter-leads{display:flex;justify-content:space-around}.meter-leads i{width:6px;height:22px;border-radius:4px;background:#db5d52}.meter-leads i+ i{background:#262e37}
+.bench-diagram{min-width:0;padding:12px;border:1px solid #344452;border-radius:9px;background:#0a1118;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.diagram-caption{display:flex;justify-content:space-between;gap:8px;color:#b6c5d2;font:8px var(--mono);letter-spacing:.08em}.diagram-caption span{color:#748596}
+.bench-diagram svg{width:100%;height:auto;display:block;max-height:270px}
+.bench-legend{display:flex;flex-wrap:wrap;gap:12px;color:#8395a6;font:8px var(--mono)}.bench-legend span{display:flex;align-items:center;gap:6px}.bench-legend i{display:inline-block;width:15px;height:3px}.legend-series{background:#c9f58b}.legend-parallel{background:#8fc1ff}
+.bench-instruction{display:grid;gap:6px;padding:13px 15px;border-left:2px solid #c9f58b;background:#111a21;color:#9baebe;font-size:10px;line-height:1.7}.bench-instruction b{color:#dce8f2;font:9px var(--mono);letter-spacing:.1em}
+@media(max-width:720px){.bench-instruments{grid-template-columns:minmax(0,1fr)}.bench-meter{max-width:none;display:grid;grid-template-columns:1fr 1fr;align-items:center}.meter-brand,.meter-jacks,.meter-leads{grid-column:1/-1}.meter-screen{min-height:86px}.meter-dial{min-height:70px}.bench-topline{font-size:8px}.diagram-caption{font-size:7px}.bench-diagram{padding:8px}.bench-diagram svg{max-height:none}}
