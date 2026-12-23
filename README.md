@@ -9,7 +9,7 @@ An interactive, mobile-friendly Physics learning playground. Explore core concep
 - Topic 17 DC measurement bench: source, digital ammeter/voltmeter/ohmmeter/power meter, resistivity and temperature model, power and energy calculations
 - Topic 18 two-loop Kirchhoff network solver with branch ammeters, parallel voltmeters, mesh-current equations, KCL/KVL residual checks
 - Topic 21 AC virtual bench with series ammeter, parallel voltmeter, selectable pure-resistor/pure-capacitor loads, RMS/peak readings, frequency controls and phase waveform
-- Topic 27 blackbody and photoelectric visual models
+- Topic 27 Planck-law blackbody spectrum, Wien peak and Stefan power model; interactive photoelectric lab with metal work functions, threshold frequency/wavelength, stopping potential and intensity-vs-kinetic-energy behavior
 - Four-band resistor colour-code decoder with tolerance
 - Ohm's law and speed-distance-time calculators
 - Formula field notes and a short knowledge-check quiz
