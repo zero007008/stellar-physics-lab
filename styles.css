@@ -61,7 +61,7 @@
 }
 
 /* Interactive resistor workbench */
-.resistor-stage{display:block!important;height:auto;min-height:0;margin:22px 0 20px;padding:0;border:0;background:transparent;overflow:visible}
+.resistor-stage{display:block;height:auto;min-height:0;margin:22px 0 20px;padding:0;border:0;background:transparent;overflow:visible}
 .resistor-workbench{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:15px 16px 17px;border:1px solid #273544;border-radius:12px;background-color:#070a0f;background-image:radial-gradient(circle,#526171 1px,transparent 1.15px);background-size:17px 17px;box-shadow:inset 0 1px #ffffff08}
 .resistor-workbench:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0f 0%,#070a0f66 50%,#070a0f 100%)}
 .workbench-topline,.workbench-bottomline{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#77879a;font:8px var(--mono);letter-spacing:.11em}
