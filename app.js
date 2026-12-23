@@ -348,7 +348,7 @@ renderQuiz();
    const reactance=isCap?1/(2*Math.PI*f*C):R;
    const ir=vr/reactance,vm=vr*Math.sqrt(2),im=ir*Math.sqrt(2),period=1/f,omega=2*Math.PI*f;
    const phase=isCap?90:0;
-   setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',(C*1e6)+' µF');setText('cVoltageACOut',vr+' V');setText('acResistanceOut',R+' Ω');
+   setText('cFrequencyOut',f+' Hz');setText('cCapacitanceOut',(C*1e6)+' µF');setText('cVoltageACOut',vr+' V');setText('acResistanceOut',R+' Ω');setText('acResistanceOut',R+' Ω');
    $c('acResistance').parentElement.style.display=isCap?'none':'grid';
    $c('cCapacitance').parentElement.style.display=isCap?'grid':'none';
    const mode=$c('acMeterMode').value;
