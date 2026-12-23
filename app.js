@@ -240,7 +240,7 @@ renderQuiz();
      '<div class="bench-diagram"><div class="diagram-caption">LIVE CIRCUIT DIAGRAM <span>SCHEMATIC · NOT TO SCALE</span></div>'+
       '<svg viewBox="0 0 720 330" role="img" aria-label="DC circuit with battery, ammeter in series, resistor and voltmeter in parallel">'+
        '<defs><marker id="benchArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#c9f58b"/></marker></defs>'+
-       '<path d="M100 70H260 M340 70H570V260H100V70" fill="none" stroke="#8ba2b8" stroke-width="5" stroke-linejoin="round"/>'+
+       '<path d="M100 70H260 M340 70H570V110 M570 215V260H100V70" fill="none" stroke="#8ba2b8" stroke-width="5" stroke-linejoin="round"/>'+
        '<path d="M100 70V130 M100 185V260" stroke="#8ba2b8" stroke-width="5"/><path d="M77 130H123 M88 185H112" stroke="#c9f58b" stroke-width="5"/>'+
        '<circle cx="300" cy="70" r="39" fill="#172633" stroke="#8fc1ff" stroke-width="3"/><text x="300" y="79" fill="#eaf3fc" font-size="28" text-anchor="middle">A</text>'+
        '<path d="M300 109V145H570V70" fill="none" stroke="#8ba2b8" stroke-width="4" opacity=".0"/>'+
