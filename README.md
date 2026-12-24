@@ -12,6 +12,7 @@ An interactive, mobile-friendly Physics learning playground. Explore core concep
 - Topic 27 Planck-law blackbody spectrum, Wien peak and Stefan power model; interactive photoelectric lab with metal work functions, threshold frequency/wavelength, stopping potential and intensity-vs-kinetic-energy behavior
 - Four-band resistor colour-code decoder with tolerance
 - Ohm's law and speed-distance-time calculators
+- Series/parallel resistor-network calculator with equivalent resistance and total-current readouts
 - Formula field notes and a short knowledge-check quiz
 - Responsive layout, reduced-motion support and lightweight CSS animations
 
