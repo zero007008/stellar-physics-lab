@@ -476,3 +476,49 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     observer.observe(el);
   });
 }
+
+
+// Topic 17: equivalent resistance for three ideal resistors in series or parallel.
+(() => {
+  const ids = ['networkR1', 'networkR2', 'networkR3'];
+  const inputs = ids.map(id => document.getElementById(id));
+  const voltageInput = document.getElementById('networkVoltage');
+  const outputR = document.getElementById('networkEquivalent');
+  const outputI = document.getElementById('networkCurrent');
+  const formula = document.getElementById('networkFormula');
+  const error = document.getElementById('networkError');
+  const modeButtons = [...document.querySelectorAll('[data-network-mode]')];
+  if (!inputs.every(Boolean) || !voltageInput || !outputR || !outputI || !formula || !error) return;
+  let mode = 'series';
+  const format = value => new Intl.NumberFormat(undefined, {maximumFractionDigits: 4}).format(value);
+  function update() {
+    const resistances = inputs.map(input => Number(input.value));
+    const voltage = Number(voltageInput.value);
+    if (resistances.some(value => !Number.isFinite(value) || value <= 0) || !Number.isFinite(voltage) || voltage < 0) {
+      outputR.textContent = '—'; outputI.textContent = '—';
+      error.textContent = 'Enter positive resistance values and a non-negative voltage.';
+      return;
+    }
+    error.textContent = '';
+    const equivalent = mode === 'series'
+      ? resistances.reduce((sum, value) => sum + value, 0)
+      : 1 / resistances.reduce((sum, value) => sum + 1 / value, 0);
+    const current = voltage / equivalent;
+    outputR.textContent = format(equivalent) + ' Ω';
+    outputI.textContent = current >= 1 ? format(current) + ' A' : format(current * 1000) + ' mA';
+    formula.textContent = mode === 'series'
+      ? 'Series: Rₜ = R₁ + R₂ + R₃'
+      : 'Parallel: 1/Rₜ = 1/R₁ + 1/R₂ + 1/R₃';
+  }
+  modeButtons.forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.networkMode;
+    modeButtons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    update();
+  }));
+  [...inputs, voltageInput].forEach(input => input.addEventListener('input', update));
+  update();
+})();
