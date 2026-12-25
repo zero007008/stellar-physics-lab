@@ -131,9 +131,12 @@ function readNumber(id) {
 }
 function calculatePair(ids, formula, resultId, label) {
   const values = ids.map(readNumber);
-  const known = values.filter(v => v !== null && Number.isFinite(v) && v >= 0);
-  if (known.length !== 2) {
-    $(resultId).textContent = 'Please enter exactly two valid non-negative values.';
+  const invalid = values.some(v => v !== null && (!Number.isFinite(v) || v < 0));
+  const known = values.filter(v => v !== null);
+  if (invalid || known.length !== 2) {
+    $(resultId).textContent = invalid
+      ? 'Each value must be a finite, non-negative number.'
+      : 'Please enter exactly two valid non-negative values.';
     return;
   }
   if (known.some(v => v === 0) && formula === 'division') {
@@ -145,7 +148,7 @@ function calculatePair(ids, formula, resultId, label) {
     const [v,i,r] = values;
     if (v === null) { if (i === 0) return $(resultId).textContent = 'Current must be greater than zero.'; result = i*r; output = 'Voltage = ' + result.toPrecision(5) + ' V'; }
     else if (i === null) { if (r === 0) return $(resultId).textContent = 'Resistance must be greater than zero.'; result = v/r; output = 'Current = ' + result.toPrecision(5) + ' A'; }
-    else { result = v/i; output = 'Resistance = ' + result.toPrecision(5) + ' Ω'; }
+    else { if (i === 0) return $(resultId).textContent = 'Current must be greater than zero.'; result = v/i; output = 'Resistance = ' + result.toPrecision(5) + ' Ω'; }
   } else {
     const [d,t,s] = values;
     if (d === null) { result = s*t; output = 'Distance = ' + result.toPrecision(5) + ' m'; }
