@@ -155,6 +155,10 @@ function calculatePair(ids, formula, resultId, label) {
     else if (t === null) { if (s === 0) return $(resultId).textContent = 'Speed must be greater than zero.'; result = d/s; output = 'Time = ' + result.toPrecision(5) + ' s'; }
     else { if (t === 0) return $(resultId).textContent = 'Time must be greater than zero.'; result = d/t; output = 'Speed = ' + result.toPrecision(5) + ' m/s'; }
   }
+  if (!Number.isFinite(result)) {
+    $(resultId).textContent = 'Result is outside the supported numeric range.';
+    return;
+  }
   $(resultId).innerHTML = '<strong>' + output + '</strong>';
 }
 $('calculateOhm').addEventListener('click', () => calculatePair(['calcV','calcI','calcR'],'ohm','ohmCalcResult'));
