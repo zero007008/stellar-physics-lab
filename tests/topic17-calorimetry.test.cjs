@@ -6,13 +6,13 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 
 test('calorimetry heating time uses delivered power, not nominal power', () => {
-  assert.match(source, /heatingSeconds=\\(deltaT>0&&activePower>0&&efficiency>0\\)\\?heatJ\\/\\(activePower\\*efficiency\\):Infinity/);
+  assert.match(source, /heatingSeconds=\(deltaT>0&&activePower>0&&efficiency>0\)\?heatJ\/\(activePower\*efficiency\):Infinity/);
 });
 
 test('virtual heater display shows zero watts when the DC source is off', () => {
-  const heaterMarkup = source.split('\\n').find(line => line.includes('heat-source'));
+  const heaterMarkup = source.split('\n').find(line => line.includes('heat-source'));
   assert.ok(heaterMarkup, 'heater markup must exist');
-  assert.match(heaterMarkup, /fmt\\(activePower,2\\)/);
+  assert.match(heaterMarkup, /fmt\(activePower,2\)/);
 });
 
 test('12 V across 2 ohms supplies 72 W and heats 1 kg of water by 30 C in about 29 minutes', () => {
