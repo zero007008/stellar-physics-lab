@@ -529,3 +529,31 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   [...inputs, voltageInput].forEach(input => input.addEventListener('input', update));
   update();
 })();
+
+
+// MotionSites-inspired pointer parallax for the orbital hero (disabled for reduced motion/touch).
+(() => {
+  const visual = document.querySelector('.hero-visual');
+  const planet = visual?.querySelector('.planet');
+  const chips = visual ? [...visual.querySelectorAll('.float-chip')] : [];
+  if (!visual || !planet || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches) return;
+  let frame = 0;
+  visual.addEventListener('pointermove', event => {
+    const rect = visual.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      planet.style.translate = (x * 14).toFixed(1) + 'px ' + (y * 14).toFixed(1) + 'px';
+      chips.forEach((chip, index) => {
+        const depth = index ? -8 : 8;
+        chip.style.translate = (x * depth).toFixed(1) + 'px ' + (y * depth).toFixed(1) + 'px';
+      });
+    });
+  }, {passive:true});
+  visual.addEventListener('pointerleave', () => {
+    planet.style.translate = '0 0';
+    chips.forEach(chip => { chip.style.translate = '0 0'; });
+  }, {passive:true});
+})();
