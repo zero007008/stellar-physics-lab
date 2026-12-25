@@ -81,4 +81,5 @@ The interface uses an original cinematic, dark orbital design system informed by
 - Deep graphite surfaces, electric-lime highlights and cyan instrument accents.
 - CSS orbital motion, ambient lighting, glass-like data panels and responsive scroll reveals.
 - Pointer parallax is limited to fine-pointer devices and disabled when reduced motion is requested.
+- Mobile navigation reports its expanded state to assistive technology and closes with Escape.
 - Existing simulations, course models, calculators and test behavior are preserved.
