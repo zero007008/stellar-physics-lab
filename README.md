@@ -20,6 +20,14 @@ An interactive, mobile-friendly Physics learning playground. Explore core concep
 
 No build step or package installation is required. Open `index.html` in a browser, or serve this folder with any static HTTP server.
 
+## Run tests
+
+Run the dependency-free Node.js regression suite from the repository root:
+
+```bash
+node --test tests/*.test.cjs
+```
+
 ## Project structure
 
 - `index.html` — page structure and learning content
