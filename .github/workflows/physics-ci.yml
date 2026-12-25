@@ -1,0 +1,66 @@
+name: Stellar Physics Lab — Safe CI
+
+on:
+  push:
+    branches:
+      - main
+      - "automation/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stellar-physics-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: Static validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check required project files
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+          test -s README.md
+      - name: Check HTML IDs and local assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.duplicates = []
+                  self.assets = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  ident = a.get("id")
+                  if ident:
+                      if ident in self.ids:
+                          self.duplicates.append(ident)
+                      self.ids.add(ident)
+                  for key in ("src", "href"):
+                      value = a.get(key, "")
+                      if value and not value.startswith(("http://", "https://", "#", "data:", "mailto:", "tel:", "javascript:")):
+                          self.assets.append(value.split("?", 1)[0].split("#", 1)[0])
+          parser = Audit()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          missing = [p for p in parser.assets if p and not Path(p).exists()]
+          if parser.duplicates:
+              raise SystemExit("Duplicate HTML id(s): " + ", ".join(parser.duplicates))
+          if missing:
+              raise SystemExit("Missing local asset(s): " + ", ".join(missing))
+          print(f"HTML audit passed: {len(parser.ids)} unique IDs, {len(parser.assets)} local references.")
+          PY
