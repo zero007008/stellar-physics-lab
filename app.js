@@ -1,10 +1,21 @@
 const $ = (id) => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
 
-// Mobile navigation
+// Accessible mobile navigation
 const nav = document.querySelector('.main-nav');
-$('menuToggle').addEventListener('click', () => nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
+const menuToggle = $('menuToggle');
+function setNavigationOpen(isOpen) {
+  nav.classList.toggle('open', isOpen);
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+}
+menuToggle.addEventListener('click', () => setNavigationOpen(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setNavigationOpen(false)));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    setNavigationOpen(false);
+    menuToggle.focus();
+  }
+});
 
 // Motion experiment
 const velocity = $('velocity');
