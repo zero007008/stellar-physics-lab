@@ -3,51 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#08111f">
-  <meta name="description" content="Explore physics with interactive lessons, calculators, circuit tools and experiments.">
-  <title>Stellar Physics Lab — Explore. Calculate. Understand.</title>
+  <meta name="theme-color" content="#05080d">
+  <meta name="description" content="Turn equations into experiments with Stellar Physics Lab: interactive simulations, course-aligned virtual experiments and physics tools.">
+  <title>Stellar Physics Lab — Turn equations into experiments</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Stellar Physics Lab home"><span class="brand-mark">✳</span><span>STELLAR<span class="brand-light"> / PHYSICS LAB</span></span></a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a href="#learn">Learn</a><a href="#lab">Virtual lab</a><a href="#tools">Tools</a><a href="#practice">Practice</a>
+    <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
+      <a href="#learn">Explore</a><a href="#lab">Virtual lab</a><a href="#course-lab">Course lab</a><a href="#tools">Tools</a><a href="#practice">Practice</a>
     </nav>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
-    <a class="top-cta" href="#lab">Open the lab <span>↗</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-controls="mainNavigation" aria-expanded="false">☰</button>
+    <a class="top-cta" href="#lab">Enter the lab <span>↗</span></a>
   </header>
 
   <main id="home">
     <section class="hero section-wrap">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse-dot"></span> YOUR INTERACTIVE PHYSICS PLAYGROUND</div>
-        <h1>Understand the<br><span class="gradient-text">universe</span> by doing.</h1>
-        <p class="hero-lead">Physics becomes clearer when you can experiment with it. Explore concepts, test equations and see the science behind every result.</p>
-        <div class="hero-actions"><a class="button button-primary" href="#lab">Explore the lab <span>→</span></a><a class="text-link" href="#learn">Browse lessons <span>↗</span></a></div>
-        <div class="hero-meta"><div class="avatar-stack"><i>∑</i><i>Ω</i><i>λ</i></div><span>Learn at your own pace · Built for curious minds</span></div>
+        <div class="eyebrow"><span class="pulse-dot"></span> COURSE-ALIGNED INTERACTIVE PHYSICS</div>
+        <h1>Turn equations<br>into <span class="gradient-text">experiments.</span></h1>
+        <p class="hero-lead">Explore the laws of nature through responsive simulations, virtual instruments and experiments connected to your Physics course.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#lab">Enter the virtual lab <span>→</span></a><a class="text-link" href="#course-lab">Explore course modules <span>↗</span></a></div>
+        <div class="hero-meta"><span class="pulse-dot"></span><span>TOPICS 17 · 18 · 21 · 27 &nbsp; / &nbsp; MODEL-BASED LEARNING</span></div>
       </div>
       <div class="hero-visual" aria-label="Abstract physics orbit illustration">
         <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
         <div class="planet"><span>Φ</span></div><div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div><div class="orbit-dot dot-c"></div>
-        <div class="visual-label label-top">FIG 01 <b>· ORBITAL MOTION</b></div><div class="visual-label label-bottom">EXPLORE THE UNKNOWN <span>✳</span></div>
+        <div class="visual-label label-top">FIG 01 <b>· ORBITAL MOTION</b></div><div class="visual-label label-bottom">STELLAR / FIELD SYSTEM <span>✳</span></div>
         <div class="float-chip chip-one"><span class="chip-icon">∑</span><span><small>NEWTON'S LAW</small><b>F = ma</b></span></div>
-        <div class="float-chip chip-two"><span class="chip-icon">Ω</span><span><small>OHM'S LAW</small><b>V = IR</b></span></div>
+        <div class="float-chip chip-two"><span class="chip-icon">Ω</span><span><small>QUANTUM ENERGY</small><b>E = hf</b></span></div>
+        <div class="hero-readout"><span class="readout-index">LIVE MODEL / 01</span><span class="readout-label">ORBITAL MOTION</span><strong>F = ma</strong><small>SIMULATION SYSTEM · READY</small></div>
       </div>
     </section>
 
     <section class="stats-strip section-wrap">
-      <div><strong>05</strong><span>Core disciplines</span></div><div><strong>06+</strong><span>Interactive tools</span></div><div><strong>∞</strong><span>Questions to explore</span></div><div class="stats-note">SCIENCE ISN'T JUST READ.<br><b>IT'S EXPERIENCED.</b></div>
+      <div><strong>04</strong><span>Course modules</span></div><div><strong>03</strong><span>Starter simulations</span></div><div><strong>∞</strong><span>Experiments to explore</span></div><div class="stats-note">LEARN THE THEORY.<br><b>TEST THE MODEL.</b></div>
     </section>
 
     <section class="content-section section-wrap" id="learn">
       <div class="section-heading"><div><div class="eyebrow">01 / BUILD YOUR FOUNDATION</div><h2>Explore the fundamentals.</h2><p>Start with a concept. Follow your curiosity wherever it leads.</p></div><span class="section-index">01—05</span></div>
       <div class="discipline-grid">
-        <article class="discipline-card card-mechanics"><div class="card-top"><span class="card-number">01</span><span class="card-symbol">↗</span></div><div class="discipline-art mechanics-art"><span class="art-ball"></span><span class="art-line"></span><span class="art-arc"></span></div><div><div class="card-kicker">MOTION & FORCE</div><h3>Mechanics</h3><p>Motion, forces, energy, momentum and the laws that shape movement.</p><a href="#motion" class="card-link">Explore mechanics <span>→</span></a></div></article>
+        <article class="discipline-card card-mechanics"><div class="card-top"><span class="card-number">01</span><span class="card-symbol">↗</span></div><div class="discipline-art mechanics-art"><span class="art-ball"></span><span class="art-line"></span><span class="art-arc"></span></div><div><div class="card-kicker">MOTION & FORCE</div><h3>Mechanics</h3><p>Motion, forces, energy, momentum and the laws that shape movement.</p><a href="#lab" class="card-link">Explore mechanics <span>→</span></a></div></article>
         <article class="discipline-card card-electric"><div class="card-top"><span class="card-number">02</span><span class="card-symbol">↗</span></div><div class="discipline-art electric-art"><span class="electric-core">ϟ</span><span class="electric-ring"></span></div><div><div class="card-kicker">CHARGE & CURRENT</div><h3>Electricity</h3><p>Understand voltage, current, resistance and simple circuits.</p><a href="#lab" class="card-link">Explore electricity <span>→</span></a></div></article>
         <article class="discipline-card card-wave"><div class="card-top"><span class="card-number">03</span><span class="card-symbol">↗</span></div><div class="discipline-art wave-art"><svg viewBox="0 0 240 90" role="img" aria-label="Waveform"><path d="M0 45 C20 -5 40 -5 60 45 S100 95 120 45 S160 -5 180 45 S220 95 240 45"/></svg></div><div><div class="card-kicker">FREQUENCY & ENERGY</div><h3>Waves & Sound</h3><p>Discover frequency, wavelength, sound and wave behaviour.</p><a href="#formulas" class="card-link">Explore waves <span>→</span></a></div></article>
         <article class="discipline-card card-optics"><div class="card-top"><span class="card-number">04</span><span class="card-symbol">↗</span></div><div class="discipline-art optics-art"><span class="lens"></span><span class="light-ray ray-one"></span><span class="light-ray ray-two"></span></div><div><div class="card-kicker">LIGHT & VISION</div><h3>Optics</h3><p>Explore reflection, refraction, lenses and the nature of light.</p><a href="#formulas" class="card-link">Explore optics <span>→</span></a></div></article>
@@ -56,7 +57,7 @@
     </section>
 
     <section class="lab-section" id="lab"><div class="section-wrap">
-      <div class="section-heading"><div><div class="eyebrow">02 / EXPERIMENT WITHOUT LIMITS</div><h2>Your virtual physics lab.</h2><p>Change the values. Observe the outcome. Understand why.</p></div><span class="section-index">LAB—01</span></div>
+      <div class="section-heading"><div><div class="eyebrow">02 / EXPERIMENT WITHOUT LIMITS</div><h2>Step inside the virtual lab.</h2><p>Adjust a variable, run the model and inspect the result in real time.</p></div><span class="section-index">LAB—01</span></div>
       <div class="lab-layout">
         <aside class="lab-sidebar"><div class="lab-status"><span class="pulse-dot"></span> SIMULATION READY</div><h3>Motion<br>playground</h3><p>Explore how initial velocity and acceleration affect an object's motion.</p><div class="lab-tabs"><button class="lab-tab active" data-tab="motion">01 <span>Motion</span></button><button class="lab-tab" data-tab="ohm">02 <span>Ohm's law</span></button><button class="lab-tab" data-tab="resistor">03 <span>Resistor code</span></button></div><div class="lab-footnote">INTERACTIVE MODEL <span>v1.0</span></div></aside>
         <div class="lab-workspace">
@@ -90,7 +91,7 @@
 
 
     <section class="course-section section-wrap" id="course-lab">
-      <div class="section-heading"><div><div class="eyebrow">INSTRUMENTATION / EXPERIMENTAL PHYSICS</div><h2>Measure. Observe. Understand.</h2><p>Use virtual meters, build circuits, vary physical parameters and verify the equations from your course notes.</p></div><span class="section-index">VIRTUAL—BENCH</span></div>
+      <div class="section-heading"><div><div class="eyebrow">INSTRUMENTATION / EXPERIMENTAL PHYSICS</div><h2>Course concepts, brought to life.</h2><p>Explore the NUCS Physics topics through interactive diagrams, virtual instruments and live calculations.</p></div><span class="section-index">VIRTUAL—BENCH</span></div>
       <div class="course-shell">
         <div class="course-tabs" role="tablist" aria-label="Physics course visualizations">
           <button class="course-tab active" data-course="ohm" role="tab" aria-selected="true">17 · Current & resistance</button>

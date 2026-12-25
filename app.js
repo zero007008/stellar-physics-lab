@@ -1,10 +1,21 @@
 const $ = (id) => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
 
-// Mobile navigation
+// Accessible mobile navigation
 const nav = document.querySelector('.main-nav');
-$('menuToggle').addEventListener('click', () => nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
+const menuToggle = $('menuToggle');
+function setNavigationOpen(isOpen) {
+  nav.classList.toggle('open', isOpen);
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+}
+menuToggle.addEventListener('click', () => setNavigationOpen(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setNavigationOpen(false)));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    setNavigationOpen(false);
+    menuToggle.focus();
+  }
+});
 
 // Motion experiment
 const velocity = $('velocity');
@@ -155,6 +166,10 @@ function calculatePair(ids, formula, resultId, label) {
     else if (t === null) { if (s === 0) return $(resultId).textContent = 'Speed must be greater than zero.'; result = d/s; output = 'Time = ' + result.toPrecision(5) + ' s'; }
     else { if (t === 0) return $(resultId).textContent = 'Time must be greater than zero.'; result = d/t; output = 'Speed = ' + result.toPrecision(5) + ' m/s'; }
   }
+  if (!Number.isFinite(result)) {
+    $(resultId).textContent = 'Result is outside the supported numeric range.';
+    return;
+  }
   $(resultId).innerHTML = '<strong>' + output + '</strong>';
 }
 $('calculateOhm').addEventListener('click', () => calculatePair(['calcV','calcI','calcR'],'ohm','ohmCalcResult'));
@@ -249,7 +264,7 @@ renderQuiz();
    const tariff=Math.max(0,Number($c('energyTariff').value)||0),currency=$c('tariffCurrency').value;
    const energyKWh=energyWh/1000,bill=energyKWh*tariff;
    const mass=+$c('heatMass').value,specific=+$c('heatSpecific').value,tInitial=+$c('heatInitial').value,tFinal=+$c('heatFinal').value,efficiency=+$c('heatEfficiency').value/100;
-   const deltaT=tFinal-tInitial,heatJ=mass*specific*deltaT,heatingSeconds=(deltaT>0&&p>0&&efficiency>0)?heatJ/(p*efficiency):Infinity;
+   const deltaT=tFinal-tInitial,heatJ=mass*specific*deltaT,heatingSeconds=(deltaT>0&&activePower>0&&efficiency>0)?heatJ/(activePower*efficiency):Infinity;
    const heatValid=deltaT>0;
    $c('wireControls').style.display=model==='wire'?'grid':'none';$c('cResistance').parentElement.style.display=model==='fixed'?'grid':'none';
    setText('wireLengthOut',wireL+' m');setText('wireAreaOut',fmt(wireA,1)+' mm²');setText('wireTempOut',wireT+' °C');setText('energyTimeOut',minutes+' min');
@@ -286,7 +301,7 @@ renderQuiz();
       '</svg><div class="bench-legend"><span><i class="legend-series"></i> Main current path</span><span><i class="legend-parallel"></i> Voltage measurement branch</span></div></div></div>'+
     '<div class="bench-instruction"><b>HOW TO MEASURE</b><span>Current: break the main path and insert the ammeter in series. Voltage: connect the voltmeter probes across the load in parallel. Never connect an ammeter directly across a voltage source.</span></div>'+
     '<div class="heat-lab-panel"><div class="diagram-caption">EXPERIMENT 02 · ELECTRICAL HEATING / CALORIMETRY <span>IDEAL ENERGY BALANCE</span></div>'+
-    '<div class="heat-lab-visual"><div class="heat-source"><span>DC HEATER</span><strong>'+fmt(p,2)+' W</strong><small>'+fmt(v,1)+' V · '+fmt(i,3)+' A</small></div><div class="heat-flow">⚡ → <b>Q = mcΔT</b> →</div><div class="heat-beaker"><div class="beaker-liquid" style="height:'+Math.max(8,Math.min(92,(tFinal/100)*92))+'%"></div><span>'+fmt(tFinal,1)+' °C</span><small>FINAL TEMP</small></div></div>'+
+    '<div class="heat-lab-visual"><div class="heat-source"><span>DC HEATER</span><strong>'+fmt(activePower,2)+' W</strong><small>'+fmt(v,1)+' V · '+fmt(i,3)+' A</small></div><div class="heat-flow">⚡ → <b>Q = mcΔT</b> →</div><div class="heat-beaker"><div class="beaker-liquid" style="height:'+Math.max(8,Math.min(92,(tFinal/100)*92))+'%"></div><span>'+fmt(tFinal,1)+' °C</span><small>FINAL TEMP</small></div></div>'+
     '<div class="heat-result-grid"><div><small>HEAT REQUIRED</small><strong>'+fmt(heatJ,0)+' J</strong></div><div><small>IDEAL HEATING TIME</small><strong>'+(heatValid&&Number.isFinite(heatingSeconds)?fmt(heatingSeconds/60,2)+' min':'Check temperatures / power')+'</strong></div><div><small>ELECTRIC ENERGY / '+fmt(minutes,0)+' min</small><strong>'+fmt(energyKWh,4)+' kWh</strong></div><div><small>ESTIMATED BILL</small><strong>'+fmt(bill,4)+' '+currency+'</strong></div></div>'+
     '<p class="theory-footnote">Calorimetry assumes constant electrical power, constant specific heat and the selected efficiency. No phase change or heat loss model is included beyond efficiency.</p></div>';
    setReadout([['Meter reading',readout],['Circuit current',powered?fmt(i,4)+' A':'0 A'],['Load resistance',fmt(r,4)+' Ω'],['Load power',powered?fmt(p,3)+' W':'0 W'],['Electrical energy',powered?fmt(energyJ,1)+' J · '+fmt(energyKWh,4)+' kWh':'0 J'],['Electricity cost',fmt(bill,4)+' '+currency],['Calorimetry heat',fmt(heatJ,1)+' J'],['Ideal heating duration',heatValid&&Number.isFinite(heatingSeconds)?fmt(heatingSeconds/60,2)+' min':'Invalid ΔT or zero power']]);
@@ -524,4 +539,32 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }));
   [...inputs, voltageInput].forEach(input => input.addEventListener('input', update));
   update();
+})();
+
+
+// MotionSites-inspired pointer parallax for the orbital hero (disabled for reduced motion/touch).
+(() => {
+  const visual = document.querySelector('.hero-visual');
+  const planet = visual?.querySelector('.planet');
+  const chips = visual ? [...visual.querySelectorAll('.float-chip')] : [];
+  if (!visual || !planet || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches) return;
+  let frame = 0;
+  visual.addEventListener('pointermove', event => {
+    const rect = visual.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      planet.style.translate = (x * 14).toFixed(1) + 'px ' + (y * 14).toFixed(1) + 'px';
+      chips.forEach((chip, index) => {
+        const depth = index ? -8 : 8;
+        chip.style.translate = (x * depth).toFixed(1) + 'px ' + (y * depth).toFixed(1) + 'px';
+      });
+    });
+  }, {passive:true});
+  visual.addEventListener('pointerleave', () => {
+    planet.style.translate = '0 0';
+    chips.forEach(chip => { chip.style.translate = '0 0'; });
+  }, {passive:true});
 })();

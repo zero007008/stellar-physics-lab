@@ -20,6 +20,14 @@ An interactive, mobile-friendly Physics learning playground. Explore core concep
 
 No build step or package installation is required. Open `index.html` in a browser, or serve this folder with any static HTTP server.
 
+## Run tests
+
+Run the dependency-free Node.js regression suite from the repository root:
+
+```bash
+node --test tests/*.test.cjs
+```
+
 ## Project structure
 
 - `index.html` — page structure and learning content
@@ -63,3 +71,15 @@ All instrument readings are computed by an ideal mathematical model. They are no
 The course section uses constrained responsive SVGs and clipped overflow to avoid horizontal page spill on narrow screens.
 
 - Topic 17 Part 2 expanded lab: ideal DC ammeter/voltmeter, fixed resistor and resistivity wire model, temperature coefficient, electrical energy (J/Wh/kWh), configurable electricity tariff/cost, and calorimetry heater with mass, specific heat, temperature rise and efficiency.
+
+
+## Visual system
+
+The interface uses an original cinematic, dark orbital design system informed by MotionSites.ai's public 3D/interactive and motion-design categories: https://www.motionsites.ai/templates/3d. It does not copy a template's source code or proprietary assets.
+
+- Space Grotesk display typography with DM Mono technical labels.
+- Deep graphite surfaces, electric-lime highlights and cyan instrument accents.
+- CSS orbital motion, ambient lighting, glass-like data panels and responsive scroll reveals.
+- Pointer parallax is limited to fine-pointer devices and disabled when reduced motion is requested.
+- Mobile navigation reports its expanded state to assistive technology and closes with Escape.
+- Existing simulations, course models, calculators and test behavior are preserved.
